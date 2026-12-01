@@ -93,6 +93,12 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 .scanbox{border-radius:14px;padding:18px;color:#fff}
 .scanbox.phat{background:linear-gradient(135deg,#0b5d8f,#0e7cbd)}
 .scanbox.thu{background:linear-gradient(135deg,#0b7a5c,#0f9d76)}
+.scanbox.thai{background:linear-gradient(135deg,#7d2462,#b2468c)}
+.dvc{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.dvc span{font-size:11px;background:#e6f4ea;color:#14642f;border-radius:4px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.dvsel label{display:flex;gap:6px;align-items:center;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.dvsel label.on{border-color:#38a169;background:#effaf2}
+.dvtb td.num a{color:inherit;text-decoration:none;font-weight:700}.dvtb td.num a:hover{color:var(--brand2);text-decoration:underline}
+.p-thai{background:#fbe7f3;color:#9b2c74}
 .scanbox.kk{background:linear-gradient(135deg,#6b4a00,#a85f00)}
 .scanbox h2{margin:0 0 4px;font-size:20px}
 .scanbox p{margin:0 0 12px;opacity:.9}
@@ -107,6 +113,16 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 .minis div{background:rgba(255,255,255,.14);border-radius:8px;padding:8px 10px}
 .minis b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .minis span{font-size:12px;opacity:.9}
+.sgw{position:relative}
+.sg{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 14px 40px rgba(6,30,48,.35);z-index:60;overflow:hidden;border:1px solid var(--line)}
+.sg .sgl{max-height:430px;overflow:auto}
+.sg table{width:100%;border-collapse:collapse;font-size:13px}
+.sg th{position:sticky;top:0;background:#eef4f8;text-align:left;padding:6px 8px;font-size:12px;color:#21384b;white-space:nowrap}
+.sg td{padding:6px 8px;border-top:1px solid #eef2f5;white-space:nowrap}
+.sg tr.it{cursor:pointer}.sg tr.it:hover td{background:#f5fbff}.sg tr.on td{background:#dcefff}
+.sg mark{background:#ffe58a;color:inherit;padding:0 1px;border-radius:2px}
+.sg .sgf{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;font-size:12px;color:var(--muted);background:#f7f9fb;border-top:1px solid var(--line)}
+.sg .sge{padding:12px;color:var(--muted);font-size:13px}
 .cands{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .cands button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer}
 .cands button:hover{border-color:var(--brand2);background:#f5fbff}
@@ -247,7 +263,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
   <button data-tab="doan">🚌 Đoàn khám</button>
   <button data-tab="dash" class="on">📊 Tổng quan</button>
   <button data-tab="phat" data-perm="phat">📤 Phát hồ sơ</button>
-  <button data-tab="thu" data-perm="thu|kk">📥 Thu hồ sơ</button>
+  <button data-tab="thu" data-perm="thu|kk|thai">📥 Thu hồ sơ</button>
   <button data-tab="list">📋 Danh sách &amp; tra cứu</button>
   <button data-tab="add" data-perm="add">🪪 Thêm người (CCCD)</button>
   <button data-tab="report" data-perm="export">🖨️ Báo cáo – In – Xuất</button>
@@ -278,6 +294,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
       <div class="card"><h3>Theo giới tính</h3><div id="sexTbl"></div>
         <h3 style="margin-top:16px">Theo đơn vị / khu vực (cột CTY)</h3><div id="ctyTbl"></div></div>
     </div>
+    <div class="card" id="dvCard"><h3>🩺 Khám bệnh nghề nghiệp / dịch vụ CLS bổ sung</h3><div id="dvTbl"></div></div>
     <div class="card"><h3>Tiến độ theo bộ phận</h3><div id="bpTbl"></div></div>
   </section>
 
@@ -287,8 +304,8 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
       <div>
         <div class="scanbox phat">
           <h2>📤 PHÁT HỒ SƠ</h2>
-          <p>Quét mã vạch / nhập MÃ NV, BARCODE hoặc tên rồi nhấn <b>Enter</b>. Hệ thống ghi giờ phát và hiện STT.</p>
-          <input type="text" id="inPhat" autocomplete="off" placeholder="Quét hoặc gõ mã…" onkeydown="if(event.key==='Enter'){SCAN.go('phat',this.value);this.value='';}">
+          <p>Quét mã vạch, hoặc gõ <b>tên / mã NV / barcode / STT</b> – danh sách gợi ý hiện ngay, dùng <b>↑ ↓</b> chọn rồi <b>Enter</b> (hoặc bấm chuột) để phát. Hệ thống ghi giờ phát và hiện STT.</p>
+          <div class="sgw"><input type="text" id="inPhat" autocomplete="off" spellcheck="false" placeholder="Quét mã hoặc gõ tên / mã NV / barcode để tìm…" onkeydown="SUGG.key(event,'phat')" oninput="SUGG.input('phat')" onblur="setTimeout(()=>SUGG.close('phat'),150)"><div class="sg hidden" id="sgPhat"></div></div>
           <div class="opts">
             <label><input type="checkbox" id="optPop" checked> Hiện STT cỡ lớn 2 giây</label>
             <label><input type="checkbox" id="optSound" checked> Âm báo</label>
@@ -309,10 +326,10 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <div class="scanbox thu" id="thuBox">
           <div class="row" style="justify-content:space-between">
             <h2 id="thuTitle">📥 THU HỒ SƠ</h2>
-            <div class="seg" style="background:#fff"><button class="on" id="mThu" onclick="SCAN.setThuMode('thu')">Thu hồ sơ</button><button id="mKK" onclick="SCAN.setThuMode('kk')">Đánh dấu không khám</button></div>
+            <div class="seg" style="background:#fff"><button class="on" id="mThu" onclick="SCAN.setThuMode('thu')">Thu hồ sơ</button><button id="mKK" onclick="SCAN.setThuMode('kk')">Đánh dấu không khám</button><button id="mThai" onclick="SCAN.setThuMode('thai')">🤰 Có thai – không chụp XQ</button></div>
           </div>
           <p id="thuDesc">Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.</p>
-          <input type="text" id="inThu" autocomplete="off" placeholder="Quét hoặc gõ mã…" onkeydown="if(event.key==='Enter'){SCAN.go(SCAN.thuMode,this.value);this.value='';}">
+          <div class="sgw"><input type="text" id="inThu" autocomplete="off" spellcheck="false" placeholder="Quét mã hoặc gõ tên / mã NV / barcode để tìm…" onkeydown="SUGG.key(event,'thu')" oninput="SUGG.input('thu')" onblur="setTimeout(()=>SUGG.close('thu'),150)"><div class="sg hidden" id="sgThu"></div></div>
           <div class="opts">
             <button class="btn sm" style="color:var(--ink)" onclick="SCAN.undo(SCAN.thuMode)">↶ Hoàn tác lần quét cuối</button>
           </div>
@@ -336,13 +353,16 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
           <option value="dp">Đã phát</option>
           <option value="dk">Đã phát – chưa thu (đang khám)</option>
           <option value="dt">Đã thu</option>
+          <option value="ct">Chưa thu (tất cả chưa thu về)</option>
           <option value="tcp">Thu nhưng chưa phát</option>
           <option value="qh">Quá hạn (thu khác ngày phát)</option>
           <option value="kk">Không khám</option>
+          <option value="thai">🤰 Có thai – không chụp X-quang</option>
           <option value="add">Bổ sung tại chỗ</option>
         </select>
         <select id="fSex" onchange="LIST.page=0;LIST.render()"><option value="">Nam + Nữ</option><option value="NAM">Nam</option><option value="NỮ">Nữ</option></select>
         <select id="fBp" onchange="LIST.page=0;LIST.render()"></select>
+        <select id="fDv" onchange="LIST.page=0;LIST.render()" title="Lọc theo dịch vụ khám bệnh nghề nghiệp / CLS"></select>
         <select id="fDay" onchange="LIST.page=0;LIST.render()"></select>
         <button class="btn" onclick="LIST.exportCur()">⬇ Xuất Excel</button>
         <button class="btn" onclick="LIST.printCur()">🖨 In</button>
@@ -371,11 +391,12 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
           <label class="f">CTY / đơn vị<input type="text" id="aCTY" list="dlCTY"></label>
           <label class="f">Barcode (để trống = tự sinh)<input type="text" id="aBC"></label>
           <label class="f">STT (để trống = tự tăng)<input type="number" id="aSTT"></label>
+          <label class="f" style="grid-column:1/3">Dịch vụ khám BNN / CLS (cách nhau dấu phẩy)<input type="text" id="aDV" list="dlDV" placeholder="VD: Đo CNHH, Thính lực"></label>
           <label class="f" style="grid-column:1/3">Địa chỉ<input type="text" id="aDC"></label>
           <label class="f">Ngày cấp CCCD<input type="text" id="aNC"></label>
           <label class="f">Phát hồ sơ ngay<select id="aPhat"><option value="1">Có – ghi giờ phát</option><option value="0">Không</option></select></label>
         </div>
-        <datalist id="dlBP"></datalist><datalist id="dlCTY"></datalist>
+        <datalist id="dlBP"></datalist><datalist id="dlDV"></datalist><datalist id="dlCTY"></datalist>
         <div class="row" style="margin-top:12px"><button class="btn pri" onclick="ADD.save()">💾 Lưu vào danh sách</button><button class="btn" onclick="ADD.clear()">Làm mới</button></div>
         <div id="aMsg" style="margin-top:8px"></div>
       </div>
@@ -394,13 +415,16 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
             <option value="cp">Danh sách hồ sơ CHƯA PHÁT</option>
             <option value="dt">Danh sách hồ sơ ĐÃ THU</option>
             <option value="dk">Danh sách ĐÃ PHÁT – CHƯA THU</option>
+            <option value="ct">Danh sách CHƯA THU (tất cả)</option>
             <option value="tcp">Danh sách THU nhưng CHƯA PHÁT</option>
             <option value="qh">Danh sách QUÁ HẠN (thu khác ngày)</option>
             <option value="kk">Danh sách KHÔNG KHÁM</option>
+            <option value="thai">Danh sách CÓ THAI – KHÔNG CHỤP X-QUANG</option>
             <option value="all">TỔNG HỢP toàn bộ danh sách</option>
           </select></label>
         <label class="f">Ngày (phát/thu)<select id="rDay"></select></label>
         <label class="f">Bộ phận<select id="rBp"></select></label>
+        <label class="f">Dịch vụ khám BNN<select id="rDv"></select></label>
         <label class="f">Sắp xếp<select id="rSort"><option value="stt">Theo STT</option><option value="bp">Theo bộ phận, STT</option><option value="time">Theo giờ quét</option><option value="ten">Theo tên (A-Z)</option></select></label>
       </div>
       <div class="row">
@@ -408,6 +432,10 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <button class="btn" onclick="REP.excel()">⬇ Xuất Excel</button>
         <button class="btn" onclick="REP.summaryExcel()">⬇ Xuất báo cáo tổng hợp (nhiều sheet)</button>
         <button class="btn" onclick="REP.printSummary()">🖨 In báo cáo tổng hợp</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" style="border-color:#38a169;color:#14642f" onclick="REP.dvExcel()">🩺 Xuất báo cáo khám BNN (Excel nhiều sheet)</button>
+        <button class="btn" style="border-color:#38a169;color:#14642f" onclick="REP.dvPrint()">🩺 In tổng hợp khám BNN</button>
       </div>
       <p class="muted" style="margin-bottom:0">Bản in có tiêu đề phòng khám, ngày giờ in và ô ký Người giao – Người nhận – Người lập.</p>
     </div>
@@ -438,9 +466,10 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <label class="f">Sheet<select id="impSheet" onchange="IMP.pickSheet(this.value)"></select></label>
         <label class="f">Dòng tiêu đề<input type="number" id="impHdr" min="1" style="width:90px" onchange="IMP.setHeader(+this.value)"></label>
         <label class="f">Tên đoàn khám (khi tạo mới)<input type="text" id="impName" style="width:360px"></label>
-        <label class="f">Cách nhập<select id="impMode"><option value="new">Tạo ĐOÀN KHÁM MỚI</option><option value="append">Bổ sung vào đoàn đang làm việc</option><option value="replace">Thay danh sách của đoàn đang làm việc (giữ dữ liệu quét khớp mã)</option></select></label>
+        <label class="f">Cách nhập<select id="impMode"><option value="new">Tạo ĐOÀN KHÁM MỚI</option><option value="append">Bổ sung vào đoàn đang làm việc</option><option value="replace">Thay danh sách của đoàn đang làm việc (giữ dữ liệu quét khớp mã)</option><option value="dv">🩺 Chỉ cập nhật dịch vụ khám BNN cho người đã có trong đoàn</option></select></label>
       </div>
       <div class="grid" id="impCols" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
+      <div id="impDv" style="margin-top:14px"></div>
       <div class="muted" id="impInfo" style="margin:10px 0 6px"></div>
       <div class="tblwrap" style="max-height:40vh"><table class="t" id="impPrev"></table></div>
       <div class="row" style="margin-top:10px"><button class="btn pri" onclick="IMP.commit()">✅ Nhập danh sách</button><button class="btn" onclick="IMP.reset()">Hủy</button></div>
@@ -473,6 +502,12 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <label style="display:block;margin-top:10px"><input type="checkbox" id="optAutoSync" onchange="store('autoSync',this.checked);SYNC.render()"> Tự động đồng bộ (sau mỗi lần quét và mỗi 30 giây khi có mạng)</label>
         <div class="row" style="margin-top:12px" data-admin="1">
           <button class="btn" onclick="APP.resetScans()">↺ Xóa dữ liệu quét của đoàn hiện tại</button>
+        </div>
+        <h3 style="margin-top:18px">💾 Bộ nhớ trên máy</h3>
+        <div id="memBox" class="muted" style="font-size:13px">…</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" onclick="MEM.trimLogs()">✂ Rút gọn nhật ký quét (giữ 1.000 dòng/đoàn)</button>
+          <button class="btn sm" onclick="MEM.offloadDlg()">📤 Gỡ đoàn đã xong khỏi máy này</button>
         </div>
         <h3 style="margin-top:18px">📴 Đồng bộ bằng file (khi không có Internet)</h3>
         <p class="muted" style="margin-top:-4px">Không có Internet nhưng có 2 máy? Xuất file ở máy này (USB/Zalo) rồi <b>Gộp</b> ở máy kia — giờ phát/thu được hợp nhất theo mã.</p>
@@ -572,11 +607,11 @@ const QCrypto=(function(){
    ===================================================================== */
 const ORG1='CÔNG TY CỔ PHẦN DỊCH VỤ Y TẾ HÀ NỘI', ORG2='PHÒNG KHÁM ĐA KHOA HẢI PHÒNG';
 const ORG_ADDR='33 Kỳ Đồng, Phường Hồng Bàng, Thành phố Hải Phòng – ĐT: 0225 3530 838';
-const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.0 (11/2026)';
+const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.4 (11/2026)';
 const AUTHOR='Vũ Thiên Ngoạn', AUTHOR_TEL='0968 834 366';
 const LS='QLHS1_';
 const DEFAULT_SERVER=''; // tác giả có thể điền sẵn URL máy chủ khi đóng gói cho khách
-const SERVER_CODE="/**\n * =====================================================================\n *  QLHS \u2013 M\u00c1Y CH\u1ee6 \u0110\u1ed2NG B\u1ed8 (Google Apps Script + Google Sheet)\n *  Qu\u1ea3n l\u00fd h\u1ed3 s\u01a1 ph\u00e1t ra v\u00e0 thu v\u1ec1 \u2013 Ph\u00f2ng kh\u00e1m \u0110a khoa H\u1ea3i Ph\u00f2ng\n *  C\u00d4NG TY C\u1ed4 PH\u1ea6N D\u1ecaCH V\u1ee4 Y T\u1ebe H\u00c0 N\u1ed8I\n *  T\u00e1c gi\u1ea3: V\u0169 Thi\u00ean Ngo\u1ea1n \u2013 0968 834 366. B\u1ea3n quy\u1ec1n thu\u1ed9c t\u00e1c gi\u1ea3.\n * ---------------------------------------------------------------------\n *  C\u00c0I \u0110\u1eb6T (1 l\u1ea7n, kho\u1ea3ng 3 ph\u00fat):\n *   1. T\u1ea1o 1 Google Sheet m\u1edbi (t\u00ean t\u00f9y \u00fd, VD: QLHS_DONG_BO).\n *   2. Ti\u1ec7n \u00edch m\u1edf r\u1ed9ng \u2192 Apps Script \u2192 x\u00f3a h\u1ebft m\u00e3 m\u1eabu \u2192 d\u00e1n TO\u00c0N B\u1ed8 file n\u00e0y \u2192 L\u01b0u.\n *   3. Ch\u1ecdn h\u00e0m \"caiDat\" \u2192 Ch\u1ea1y \u2192 c\u1ea5p quy\u1ec1n (Advanced \u2192 Go to \u2026 (unsafe) \u2192 Allow).\n *   4. Tri\u1ec3n khai \u2192 T\u00f9y ch\u1ecdn tri\u1ec3n khai m\u1edbi \u2192 Lo\u1ea1i: \u1ee8ng d\u1ee5ng web\n *        Th\u1ef1c thi v\u1edbi t\u01b0 c\u00e1ch: T\u00f4i   |   Ng\u01b0\u1eddi c\u00f3 quy\u1ec1n truy c\u1eadp: B\u1ea5t k\u1ef3 ai\n *      \u2192 Tri\u1ec3n khai \u2192 sao ch\u00e9p URL (d\u1ea1ng https://script.google.com/macros/s/\u2026/exec)\n *   5. M\u1edf webapp QLHS \u2192 C\u00e0i \u0111\u1eb7t \u2192 M\u00e1y ch\u1ee7 \u0111\u1ed3ng b\u1ed9 \u2192 d\u00e1n URL \u2192 L\u01b0u & k\u1ebft n\u1ed1i.\n *  T\u00e0i kho\u1ea3n \u0111\u1ea7u ti\u00ean: admin / 123456 (b\u1eaft bu\u1ed9c \u0111\u1ed5i khi \u0111\u0103ng nh\u1eadp l\u1ea7n \u0111\u1ea7u).\n *  Khi s\u1eeda m\u00e3: Tri\u1ec3n khai \u2192 Qu\u1ea3n l\u00fd tri\u1ec3n khai \u2192 \u270f\ufe0f \u2192 Phi\u00ean b\u1ea3n: M\u1edbi \u2192 Tri\u1ec3n khai.\n * =====================================================================\n */\nvar QLHS_VERSION = '2.0';\nvar SH = { DOAN: 'DOAN_KHAM', NG: 'HO_SO', LOG: 'NHAT_KY', US: 'TAI_KHOAN' };\nvar HD = {\n  DOAN_KHAM: ['id', 'rev', 'ten_doan', 'cong_ty', 'tu_ngay', 'den_ngay', 'dia_diem', 'truong_doan', 'trang_thai', 'thanh_vien', 'xoa', 'cap_nhat', 'json'],\n  HO_SO: ['id', 'doan_id', 'rev', 'stt', 'ma_nv', 'ho_ten', 'bo_phan', 'nam_sinh', 'gioi_tinh', 'barcode', 'gio_phat', 'nguoi_phat', 'gio_thu', 'nguoi_thu', 'khong_kham', 'xoa', 'json'],\n  NHAT_KY: ['rev', 'doan_id', 'thoi_gian', 'nguoi', 'thao_tac', 'ho_so_id', 'ma_quet', 'may', 'key'],\n  TAI_KHOAN: ['u', 'ho_ten', 'vai_tro', 'quyen', 'salt', 'hash', 'doi_mk', 'khoa', 'cap_nhat']\n};\nvar ALL_PERMS = ['phat', 'thu', 'kk', 'add', 'edit', 'import', 'doan', 'export'];\nvar GROUPS = {\n  info: ['stt', 'maNV', 'hoTen', 'boPhan', 'cty', 'namSinh', 'gioiTinh', 'barcode', 'cccd', 'dc', 'ngayCap', 'note', 'added', 'addedBy'],\n  phat: ['phat', 'phatBy'], thu: ['thu', 'thuBy'], kk: ['kk']\n};\n\n/* ---------------- \u0110i\u1ec3m v\u00e0o ---------------- */\nfunction doGet() { return out_({ ok: true, app: 'QLHS', version: QLHS_VERSION }); }\nfunction doPost(e) {\n  var req;\n  try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'Y\u00eau c\u1ea7u kh\u00f4ng h\u1ee3p l\u1ec7' }); }\n  var lock = LockService.getScriptLock();\n  try { lock.waitLock(28000); } catch (x) { return out_({ ok: false, err: 'M\u00e1y ch\u1ee7 \u0111ang b\u1eadn, th\u1eed l\u1ea1i sau \u00edt gi\u00e2y' }); }\n  try { ensure_(); return out_(handle_(req)); }\n  catch (x) { return out_({ ok: false, err: String(x && x.message || x), code: x && x.code }); }\n  finally { lock.releaseLock(); }\n}\nfunction caiDat() { ensure_(); Logger.log('\u0110\u00e3 t\u1ea1o c\u00e1c sheet. T\u00e0i kho\u1ea3n: admin / 123456'); }\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction err_(m, code) { var e = new Error(m); e.code = code || ''; throw e; }\n\n/* ---------------- Sheet ---------------- */\nfunction ss_() { return SpreadsheetApp.getActive(); }\nfunction ensure_() {\n  var ss = ss_();\n  Object.keys(HD).forEach(function (name) {\n    var sh = ss.getSheetByName(name);\n    if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, HD[name].length).setValues([HD[name]]).setFontWeight('bold').setBackground('#dbeaf5'); sh.setFrozenRows(1); }\n  });\n  var us = ss.getSheetByName(SH.US);\n  if (us.getLastRow() < 2) {\n    var salt = Utilities.getUuid().slice(0, 8);\n    us.appendRow(['admin', 'Qu\u1ea3n tr\u1ecb', 'admin', ALL_PERMS.join(','), salt, hash_('admin', '123456', salt), 1, 0, new Date()]);\n  }\n  var pr = PropertiesService.getScriptProperties();\n  if (!pr.getProperty('SECRET')) pr.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());\n  if (!pr.getProperty('REV')) pr.setProperty('REV', '0');\n}\nfunction table_(name) {\n  var sh = ss_().getSheetByName(name), n = sh.getLastRow() - 1, w = HD[name].length;\n  var rows = n > 0 ? sh.getRange(2, 1, n, w).getValues() : [];\n  var idx = {};\n  if (name !== SH.LOG) for (var i = 0; i < rows.length; i++) idx[String(rows[i][0])] = i;\n  return { sh: sh, rows: rows, idx: idx, w: w, dirty: {}, add: [] };\n}\nfunction flush_(t) {\n  var keys = Object.keys(t.dirty);\n  if (keys.length > 150 || (keys.length && keys.length > t.rows.length * 0.3)) {\n    t.sh.getRange(2, 1, t.rows.length, t.w).setValues(t.rows);\n  } else keys.forEach(function (k) { var i = +k; t.sh.getRange(i + 2, 1, 1, t.w).setValues([t.rows[i]]); });\n  if (t.add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, t.add.length, t.w).setValues(t.add);\n}\nfunction hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }\nfunction hash_(u, p, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(u).toLowerCase() + '|' + p, Utilities.Charset.UTF_8)); }\nfunction d_(ms) { return ms ? new Date(ms) : ''; }\n\n/* ---------------- T\u00e0i kho\u1ea3n & token ---------------- */\nfunction users_() {\n  var t = table_(SH.US);\n  return { t: t, list: t.rows.map(function (r, i) { return { i: i, u: String(r[0]), n: r[1], r: r[2] === 'admin' ? 'admin' : 'member', perms: String(r[3] || '').split(',').filter(String), salt: r[4], h: r[5], must: !!r[6], lock: !!r[7] }; }) };\n}\nfunction pub_(x) { return { u: x.u, n: x.n, r: x.r, perms: x.r === 'admin' ? ALL_PERMS : x.perms, must: x.must, lock: x.lock }; }\nfunction token_(u) {\n  var exp = Date.now() + 30 * 86400000, pl = u + '|' + exp;\n  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(pl, PropertiesService.getScriptProperties().getProperty('SECRET')));\n  return Utilities.base64EncodeWebSafe(pl) + '.' + sig;\n}\nfunction auth_(tok) {\n  if (!tok) err_('Ch\u01b0a \u0111\u0103ng nh\u1eadp', 'auth');\n  var p = String(tok).split('.'); var pl;\n  try { pl = Utilities.newBlob(Utilities.base64DecodeWebSafe(p[0])).getDataAsString(); } catch (x) { err_('Phi\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7', 'auth'); }\n  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(pl, PropertiesService.getScriptProperties().getProperty('SECRET')));\n  if (sig !== p[1]) err_('Phi\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7', 'auth');\n  var a = pl.split('|'); if (+a[1] < Date.now()) err_('Phi\u00ean \u0111\u0103ng nh\u1eadp \u0111\u00e3 h\u1ebft h\u1ea1n', 'auth');\n  var me = users_().list.filter(function (x) { return x.u.toLowerCase() === a[0].toLowerCase(); })[0];\n  if (!me || me.lock) err_('T\u00e0i kho\u1ea3n \u0111\u00e3 b\u1ecb kh\u00f3a ho\u1eb7c x\u00f3a', 'auth');\n  if (me.r === 'admin') me.perms = ALL_PERMS.slice();\n  return me;\n}\nfunction can_(me, p) { return me.r === 'admin' || me.perms.indexOf(p) >= 0; }\n\n/* ---------------- X\u1eed l\u00fd ---------------- */\nfunction handle_(q) {\n  var a = q.a;\n  if (a === 'ping') return { ok: true, app: 'QLHS', version: QLHS_VERSION, time: Date.now() };\n  if (a === 'login') {\n    var U = users_(), x = U.list.filter(function (z) { return z.u.toLowerCase() === String(q.u || '').toLowerCase(); })[0];\n    if (!x || x.h !== hash_(x.u, String(q.p || ''), x.salt)) err_('Sai t\u00e0i kho\u1ea3n ho\u1eb7c m\u1eadt kh\u1ea9u');\n    if (x.lock) err_('T\u00e0i kho\u1ea3n \u0111\u00e3 b\u1ecb kh\u00f3a. Li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb.');\n    return { ok: true, tok: token_(x.u), me: pub_(x) };\n  }\n  var me = auth_(q.tok);\n  if (a === 'setpass') return setpass_(me, q);\n  if (a === 'users') return { ok: true, users: users_().list.map(function (x) { return me.r === 'admin' ? pub_(x) : { u: x.u, n: x.n }; }) };\n  if (a === 'saveuser') return saveuser_(me, q);\n  if (a === 'deluser') return deluser_(me, q);\n  if (a === 'sync') return sync_(me, q);\n  err_('Thao t\u00e1c kh\u00f4ng h\u1ed7 tr\u1ee3: ' + a);\n}\nfunction setpass_(me, q) {\n  var U = users_(), target = q.u && q.u !== me.u ? q.u : me.u;\n  if (target !== me.u && me.r !== 'admin') err_('Kh\u00f4ng c\u00f3 quy\u1ec1n');\n  var x = U.list.filter(function (z) { return z.u === target; })[0]; if (!x) err_('Kh\u00f4ng th\u1ea5y t\u00e0i kho\u1ea3n');\n  if (target === me.u && !me.must && x.h !== hash_(x.u, String(q.old || ''), x.salt)) err_('M\u1eadt kh\u1ea9u hi\u1ec7n t\u1ea1i kh\u00f4ng \u0111\u00fang');\n  if (String(q.p || '').length < 4) err_('M\u1eadt kh\u1ea9u qu\u00e1 ng\u1eafn');\n  var salt = Utilities.getUuid().slice(0, 8), r = U.t.rows[x.i];\n  r[4] = salt; r[5] = hash_(x.u, q.p, salt); r[6] = target === me.u ? 0 : 1; r[8] = new Date();\n  U.t.dirty[x.i] = 1; flush_(U.t); return { ok: true };\n}\nfunction saveuser_(me, q) {\n  if (me.r !== 'admin') err_('Ch\u1ec9 qu\u1ea3n tr\u1ecb \u0111\u01b0\u1ee3c qu\u1ea3n l\u00fd t\u00e0i kho\u1ea3n');\n  var U = users_(), d = q.user || {}, u = String(d.u || '').trim();\n  if (!/^[A-Za-z0-9_.-]{2,30}$/.test(u)) err_('T\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7');\n  var x = U.list.filter(function (z) { return z.u.toLowerCase() === u.toLowerCase(); })[0];\n  var perms = (d.perms || []).filter(function (p) { return ALL_PERMS.indexOf(p) >= 0; }).join(',');\n  if (!x) {\n    if (String(d.p || '').length < 4) err_('M\u1eadt kh\u1ea9u t\u1ed1i thi\u1ec3u 4 k\u00fd t\u1ef1');\n    var salt = Utilities.getUuid().slice(0, 8);\n    U.t.add.push([u, d.n || '', d.r === 'admin' ? 'admin' : 'member', perms, salt, hash_(u, d.p, salt), 1, d.lock ? 1 : 0, new Date()]);\n  } else {\n    if (x.u === me.u && (d.r !== 'admin' || d.lock)) err_('Kh\u00f4ng th\u1ec3 t\u1ef1 h\u1ea1 quy\u1ec1n ho\u1eb7c t\u1ef1 kh\u00f3a t\u00e0i kho\u1ea3n c\u1ee7a m\u00ecnh');\n    var r = U.t.rows[x.i]; r[1] = d.n || ''; r[2] = d.r === 'admin' ? 'admin' : 'member'; r[3] = perms; r[7] = d.lock ? 1 : 0; r[8] = new Date();\n    if (d.p) { var s2 = Utilities.getUuid().slice(0, 8); r[4] = s2; r[5] = hash_(x.u, d.p, s2); r[6] = 1; }\n    U.t.dirty[x.i] = 1;\n  }\n  flush_(U.t); return { ok: true };\n}\nfunction deluser_(me, q) {\n  if (me.r !== 'admin') err_('Ch\u1ec9 qu\u1ea3n tr\u1ecb \u0111\u01b0\u1ee3c x\u00f3a t\u00e0i kho\u1ea3n');\n  if (q.u === me.u) err_('Kh\u00f4ng th\u1ec3 t\u1ef1 x\u00f3a t\u00e0i kho\u1ea3n c\u1ee7a m\u00ecnh');\n  var U = users_(), x = U.list.filter(function (z) { return z.u === q.u; })[0]; if (!x) return { ok: true };\n  U.t.sh.deleteRow(x.i + 2); return { ok: true };\n}\n\n/* ---------------- \u0110\u1ed3ng b\u1ed9 ---------------- */\nfunction mergeP_(a, b, me, isNew) {\n  // a: b\u1ea3n tr\u00ean m\u00e1y ch\u1ee7 (ho\u1eb7c null), b: b\u1ea3n g\u1eedi l\u00ean. Tr\u1ea3 v\u1ec1 b\u1ea3n h\u1ee3p nh\u1ea5t.\n  var r = a ? JSON.parse(JSON.stringify(a)) : { id: b.id, doanId: b.doanId, ts: {} };\n  r.ts = r.ts || {}; var bt = b.ts || {}, changed = !a;\n  Object.keys(GROUPS).forEach(function (g) {\n    var need = g === 'info' ? (isNew ? (b.added ? 'add' : 'import') : 'edit') : g;\n    var ok = can_(me, need) || (isNew && g === 'info' && (can_(me, 'add') || can_(me, 'import'))) ||\n      (g === 'kk' && !b.kk && (can_(me, 'phat') || can_(me, 'thu')));\n    if (!ok) return;\n    var ta = r.ts[g] || 0, tb = bt[g] || 0, f = GROUPS[g];\n    if (!a) { f.forEach(function (k) { r[k] = b[k] === undefined ? null : b[k]; }); r.ts[g] = tb; return; }\n    if ((g === 'phat' || g === 'thu') && r[g] && b[g]) {\n      if (b[g] < r[g]) { f.forEach(function (k) { r[k] = b[k]; }); changed = true; }\n      if (tb > ta) { r.ts[g] = tb; changed = true; }\n      return;\n    }\n    if (tb > ta) { f.forEach(function (k) { r[k] = b[k] === undefined ? null : b[k]; }); r.ts[g] = tb; changed = true; }\n  });\n  return { p: r, changed: changed };\n}\nfunction canDoan_(me, d) {\n  if (!d) return false; if (me.r === 'admin') return true;\n  var m = (d.meta && d.meta.members) || []; return !m.length || m.indexOf(me.u) >= 0;\n}\nfunction sync_(me, q) {\n  var pr = PropertiesService.getScriptProperties(), rev = +pr.getProperty('REV') || 0;\n  var D = table_(SH.DOAN), N = table_(SH.NG), L = table_(SH.LOG);\n  var since = +q.since || 0, now = new Date(), res = { sentDoan: 0, sentP: 0, sentLog: 0, skip: 0 };\n  var doan = {}; D.rows.forEach(function (r) { try { doan[r[0]] = JSON.parse(r[12]); } catch (x) { } });\n  function writeDoan(d) {\n    var m = d.meta || {}; rev++; d.rev = rev;\n    var row = [d.id, rev, d.name || '', m.cty || '', m.tuNgay || '', m.denNgay || '', m.diaDiem || '', m.truongDoan || '', m.trangThai || '', (m.members || []).join(', '), d.del ? 1 : 0, now, JSON.stringify(d)];\n    if (D.idx[d.id] != null) { D.rows[D.idx[d.id]] = row; D.dirty[D.idx[d.id]] = 1; } else { D.idx[d.id] = 'n'; D.add.push(row); }\n    doan[d.id] = d;\n  }\n  /* 1. \u0110o\u00e0n kh\u00e1m */\n  (q.doans || []).forEach(function (b) {\n    var a = doan[b.id];\n    if (!a) {\n      if (b.del) return;\n      if (!can_(me, 'doan') && !can_(me, 'import')) { res.skip++; return; }\n      writeDoan({ id: b.id, name: b.name, meta: b.meta || {}, mts: b.mts || Date.now(), created: b.created || Date.now(), by: me.u }); res.sentDoan++; return;\n    }\n    if (!canDoan_(me, a) || a.del) { res.skip++; return; }\n    if (b.del) { if (me.r !== 'admin') { res.skip++; return; } a.del = 1; a.mts = Math.max(a.mts || 0, b.mts || Date.now()); writeDoan(a); res.sentDoan++; return; }\n    if ((b.mts || 0) > (a.mts || 0)) {\n      if (!can_(me, 'doan') && !can_(me, 'import')) { res.skip++; return; }\n      a.name = b.name; var oldMembers = (a.meta || {}).members; a.meta = b.meta || {}; if (me.r !== 'admin') a.meta.members = oldMembers || [];\n      a.mts = b.mts; writeDoan(a); res.sentDoan++;\n    }\n  });\n  /* 2. H\u1ed3 s\u01a1 */\n  var pget = function (i) { try { return JSON.parse(N.rows[i][16]); } catch (x) { return null; } };\n  var addMap = {};\n  (q.people || []).forEach(function (b) {\n    var d = doan[b.doanId]; if (!d || d.del || !canDoan_(me, d)) { res.skip++; return; }\n    var i = N.idx[b.id], a = i != null ? pget(i) : (addMap[b.id] != null ? JSON.parse(N.add[addMap[b.id]][16]) : null);\n    var m;\n    if (b.del) {\n      if (!a || a.del) return;\n      if (!can_(me, 'edit') && !can_(me, 'import')) { res.skip++; return; }\n      a.del = 1; a.ts = a.ts || {}; a.ts.del = b.ts && b.ts.del || Date.now(); m = { p: a, changed: true };\n    } else {\n      if (a && a.del) { res.skip++; return; }\n      m = mergeP_(a, b, me, !a);\n      if (!a && !m.p.hoTen) { res.skip++; return; }\n    }\n    if (!m.changed) return;\n    rev++; var p = m.p; p.rev = rev; p.doanId = b.doanId;\n    var row = [p.id, p.doanId, rev, p.stt == null ? '' : p.stt, p.maNV || '', p.hoTen || '', p.boPhan || '', p.namSinh || '', p.gioiTinh || '', p.barcode || '', d_(p.phat), p.phatBy || '', d_(p.thu), p.thuBy || '', p.kk ? 'X' : '', p.del ? 1 : 0, JSON.stringify(p)];\n    if (i != null) { N.rows[i] = row; N.dirty[i] = 1; }\n    else if (addMap[b.id] != null) N.add[addMap[b.id]] = row;\n    else { addMap[b.id] = N.add.length; N.add.push(row); }\n    res.sentP++;\n  });\n  /* 3. Nh\u1eadt k\u00fd */\n  var keys = {}; L.rows.forEach(function (r) { keys[r[8]] = 1; });\n  (q.logs || []).forEach(function (l) {\n    var d = doan[l.doanId]; if (!d || !canDoan_(me, d)) return;\n    var k = [l.t, l.u, l.a, l.id || '', l.raw || ''].join('|'); if (keys[k]) return; keys[k] = 1;\n    rev++; L.add.push([rev, l.doanId, new Date(l.t), l.u || me.u, l.a || '', l.id || '', l.raw || '', q.dev || '', k]); res.sentLog++;\n  });\n  flush_(D); flush_(N); flush_(L);\n  pr.setProperty('REV', String(rev));\n  /* 4. Tr\u1ea3 v\u1ec1 thay \u0111\u1ed5i k\u1ec3 t\u1eeb \"since\" */\n  var outD = [], outP = [], outL = [], ok = {};\n  Object.keys(doan).forEach(function (id) { var d = doan[id]; ok[id] = canDoan_(me, d) && !d.del; if ((d.rev || 0) > since && (ok[id] || d.del)) outD.push(d); });\n  // \u0111o\u00e0n v\u1eeba \u0111\u01b0\u1ee3c ph\u00e2n c\u00f4ng cho th\u00e0nh vi\u00ean: g\u1eedi l\u1ea1i to\u00e0n b\u1ed9 h\u1ed3 s\u01a1 c\u1ee7a \u0111o\u00e0n \u0111\u00f3\n  var known = {}; (q.known || []).forEach(function (id) { known[id] = 1; });\n  var full = {}; if (since > 0) Object.keys(ok).forEach(function (id) { if (ok[id] && !known[id]) { full[id] = 1; if (outD.indexOf(doan[id]) < 0) outD.push(doan[id]); } });\n  N.rows.concat(N.add).forEach(function (r) { if ((+r[2] > since || full[r[1]]) && ok[r[1]]) { try { outP.push(JSON.parse(r[16])); } catch (x) { } } });\n  var Ls = L.rows.concat(L.add).filter(function (r) { return +r[0] > since && ok[r[1]]; });\n  if (since === 0 && Ls.length > 3000) Ls = Ls.slice(-3000);\n  Ls.forEach(function (r) { outL.push({ rev: +r[0], doanId: r[1], t: new Date(r[2]).getTime(), u: r[3], a: r[4], id: r[5] || null, raw: r[6] }); });\n  return { ok: true, rev: rev, me: pub_(me), doans: outD, people: outP, logs: outL, res: res,\n    users: users_().list.map(function (x) { return { u: x.u, n: x.n }; }), time: Date.now() };\n}\n";
+const SERVER_CODE="/**\n * =====================================================================\n *  QLHS \u2013 M\u00c1Y CH\u1ee6 \u0110\u1ed2NG B\u1ed8 (Google Apps Script + Google Sheet)\n *  Qu\u1ea3n l\u00fd h\u1ed3 s\u01a1 ph\u00e1t ra v\u00e0 thu v\u1ec1 \u2013 Ph\u00f2ng kh\u00e1m \u0110a khoa H\u1ea3i Ph\u00f2ng\n *  C\u00d4NG TY C\u1ed4 PH\u1ea6N D\u1ecaCH V\u1ee4 Y T\u1ebe H\u00c0 N\u1ed8I\n *  T\u00e1c gi\u1ea3: V\u0169 Thi\u00ean Ngo\u1ea1n \u2013 0968 834 366. B\u1ea3n quy\u1ec1n thu\u1ed9c t\u00e1c gi\u1ea3.\n * ---------------------------------------------------------------------\n *  C\u00c0I \u0110\u1eb6T (1 l\u1ea7n, kho\u1ea3ng 3 ph\u00fat):\n *   1. T\u1ea1o 1 Google Sheet m\u1edbi (t\u00ean t\u00f9y \u00fd, VD: QLHS_DONG_BO).\n *   2. Ti\u1ec7n \u00edch m\u1edf r\u1ed9ng \u2192 Apps Script \u2192 x\u00f3a h\u1ebft m\u00e3 m\u1eabu \u2192 d\u00e1n TO\u00c0N B\u1ed8 file n\u00e0y \u2192 L\u01b0u.\n *   3. Ch\u1ecdn h\u00e0m \"caiDat\" \u2192 Ch\u1ea1y \u2192 c\u1ea5p quy\u1ec1n (Advanced \u2192 Go to \u2026 (unsafe) \u2192 Allow).\n *   4. Tri\u1ec3n khai \u2192 T\u00f9y ch\u1ecdn tri\u1ec3n khai m\u1edbi \u2192 Lo\u1ea1i: \u1ee8ng d\u1ee5ng web\n *        Th\u1ef1c thi v\u1edbi t\u01b0 c\u00e1ch: T\u00f4i   |   Ng\u01b0\u1eddi c\u00f3 quy\u1ec1n truy c\u1eadp: B\u1ea5t k\u1ef3 ai\n *      \u2192 Tri\u1ec3n khai \u2192 sao ch\u00e9p URL (d\u1ea1ng https://script.google.com/macros/s/\u2026/exec)\n *   5. M\u1edf webapp QLHS \u2192 C\u00e0i \u0111\u1eb7t \u2192 M\u00e1y ch\u1ee7 \u0111\u1ed3ng b\u1ed9 \u2192 d\u00e1n URL \u2192 L\u01b0u & k\u1ebft n\u1ed1i.\n *  T\u00e0i kho\u1ea3n \u0111\u1ea7u ti\u00ean: admin / 123456 (b\u1eaft bu\u1ed9c \u0111\u1ed5i khi \u0111\u0103ng nh\u1eadp l\u1ea7n \u0111\u1ea7u).\n *  Khi s\u1eeda m\u00e3: Tri\u1ec3n khai \u2192 Qu\u1ea3n l\u00fd tri\u1ec3n khai \u2192 \u270f\ufe0f \u2192 Phi\u00ean b\u1ea3n: M\u1edbi \u2192 Tri\u1ec3n khai.\n * =====================================================================\n */\nvar QLHS_VERSION = '2.2';\nvar SH = { DOAN: 'DOAN_KHAM', NG: 'HO_SO', LOG: 'NHAT_KY', US: 'TAI_KHOAN' };\nvar HD = {\n  DOAN_KHAM: ['id', 'rev', 'ten_doan', 'cong_ty', 'tu_ngay', 'den_ngay', 'dia_diem', 'truong_doan', 'trang_thai', 'thanh_vien', 'xoa', 'cap_nhat', 'json'],\n  HO_SO: ['id', 'doan_id', 'rev', 'stt', 'ma_nv', 'ho_ten', 'bo_phan', 'nam_sinh', 'gioi_tinh', 'barcode', 'gio_phat', 'nguoi_phat', 'gio_thu', 'nguoi_thu', 'khong_kham', 'xoa', 'json'],\n  NHAT_KY: ['rev', 'doan_id', 'thoi_gian', 'nguoi', 'thao_tac', 'ho_so_id', 'ma_quet', 'may', 'key'],\n  TAI_KHOAN: ['u', 'ho_ten', 'vai_tro', 'quyen', 'salt', 'hash', 'doi_mk', 'khoa', 'cap_nhat']\n};\nvar ALL_PERMS = ['phat', 'thu', 'kk', 'thai', 'add', 'edit', 'import', 'doan', 'export'];\nvar GROUPS = {\n  info: ['stt', 'maNV', 'hoTen', 'boPhan', 'cty', 'namSinh', 'gioiTinh', 'barcode', 'cccd', 'dc', 'ngayCap', 'note', 'added', 'addedBy'],\n  phat: ['phat', 'phatBy'], thu: ['thu', 'thuBy'], kk: ['kk'], thai: ['thai', 'thaiBy']\n};\n\n/* ---------------- \u0110i\u1ec3m v\u00e0o ---------------- */\nfunction doGet() { return out_({ ok: true, app: 'QLHS', version: QLHS_VERSION }); }\nfunction doPost(e) {\n  var req;\n  try { req = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, err: 'Y\u00eau c\u1ea7u kh\u00f4ng h\u1ee3p l\u1ec7' }); }\n  var lock = LockService.getScriptLock();\n  try { lock.waitLock(28000); } catch (x) { return out_({ ok: false, err: 'M\u00e1y ch\u1ee7 \u0111ang b\u1eadn, th\u1eed l\u1ea1i sau \u00edt gi\u00e2y' }); }\n  try { ensure_(); return out_(handle_(req)); }\n  catch (x) { return out_({ ok: false, err: String(x && x.message || x), code: x && x.code }); }\n  finally { lock.releaseLock(); }\n}\nfunction caiDat() { ensure_(); Logger.log('\u0110\u00e3 t\u1ea1o c\u00e1c sheet. T\u00e0i kho\u1ea3n: admin / 123456'); }\nfunction out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }\nfunction err_(m, code) { var e = new Error(m); e.code = code || ''; throw e; }\n\n/* ---------------- Sheet ---------------- */\nfunction ss_() { return SpreadsheetApp.getActive(); }\nfunction ensure_() {\n  var ss = ss_();\n  Object.keys(HD).forEach(function (name) {\n    var sh = ss.getSheetByName(name);\n    if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, HD[name].length).setValues([HD[name]]).setFontWeight('bold').setBackground('#dbeaf5'); sh.setFrozenRows(1); }\n  });\n  var us = ss.getSheetByName(SH.US);\n  if (us.getLastRow() < 2) {\n    var salt = Utilities.getUuid().slice(0, 8);\n    us.appendRow(['admin', 'Qu\u1ea3n tr\u1ecb', 'admin', ALL_PERMS.join(','), salt, hash_('admin', '123456', salt), 1, 0, new Date()]);\n  }\n  var pr = PropertiesService.getScriptProperties();\n  if (!pr.getProperty('SECRET')) pr.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());\n  if (!pr.getProperty('REV')) pr.setProperty('REV', '0');\n}\nfunction table_(name) {\n  var sh = ss_().getSheetByName(name), n = sh.getLastRow() - 1, w = HD[name].length;\n  var rows = n > 0 ? sh.getRange(2, 1, n, w).getValues() : [];\n  var idx = {};\n  if (name !== SH.LOG) for (var i = 0; i < rows.length; i++) idx[String(rows[i][0])] = i;\n  return { sh: sh, rows: rows, idx: idx, w: w, dirty: {}, add: [] };\n}\nfunction flush_(t) {\n  var keys = Object.keys(t.dirty);\n  if (keys.length > 150 || (keys.length && keys.length > t.rows.length * 0.3)) {\n    t.sh.getRange(2, 1, t.rows.length, t.w).setValues(t.rows);\n  } else keys.forEach(function (k) { var i = +k; t.sh.getRange(i + 2, 1, 1, t.w).setValues([t.rows[i]]); });\n  if (t.add.length) t.sh.getRange(t.sh.getLastRow() + 1, 1, t.add.length, t.w).setValues(t.add);\n}\nfunction hex_(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }\nfunction hash_(u, p, salt) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(u).toLowerCase() + '|' + p, Utilities.Charset.UTF_8)); }\nfunction d_(ms) { return ms ? new Date(ms) : ''; }\n\n/* ---------------- T\u00e0i kho\u1ea3n & token ---------------- */\nfunction users_() {\n  var t = table_(SH.US);\n  return { t: t, list: t.rows.map(function (r, i) { return { i: i, u: String(r[0]), n: r[1], r: r[2] === 'admin' ? 'admin' : 'member', perms: String(r[3] || '').split(',').filter(String), salt: r[4], h: r[5], must: !!r[6], lock: !!r[7] }; }) };\n}\nfunction pub_(x) { return { u: x.u, n: x.n, r: x.r, perms: x.r === 'admin' ? ALL_PERMS : x.perms, must: x.must, lock: x.lock }; }\nfunction token_(u) {\n  var exp = Date.now() + 30 * 86400000, pl = u + '|' + exp;\n  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(pl, PropertiesService.getScriptProperties().getProperty('SECRET')));\n  return Utilities.base64EncodeWebSafe(pl) + '.' + sig;\n}\nfunction auth_(tok) {\n  if (!tok) err_('Ch\u01b0a \u0111\u0103ng nh\u1eadp', 'auth');\n  var p = String(tok).split('.'); var pl;\n  try { pl = Utilities.newBlob(Utilities.base64DecodeWebSafe(p[0])).getDataAsString(); } catch (x) { err_('Phi\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7', 'auth'); }\n  var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(pl, PropertiesService.getScriptProperties().getProperty('SECRET')));\n  if (sig !== p[1]) err_('Phi\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7', 'auth');\n  var a = pl.split('|'); if (+a[1] < Date.now()) err_('Phi\u00ean \u0111\u0103ng nh\u1eadp \u0111\u00e3 h\u1ebft h\u1ea1n', 'auth');\n  var me = users_().list.filter(function (x) { return x.u.toLowerCase() === a[0].toLowerCase(); })[0];\n  if (!me || me.lock) err_('T\u00e0i kho\u1ea3n \u0111\u00e3 b\u1ecb kh\u00f3a ho\u1eb7c x\u00f3a', 'auth');\n  if (me.r === 'admin') me.perms = ALL_PERMS.slice();\n  return me;\n}\nfunction can_(me, p) { return me.r === 'admin' || me.perms.indexOf(p) >= 0; }\n\n/* ---------------- X\u1eed l\u00fd ---------------- */\nfunction handle_(q) {\n  var a = q.a;\n  if (a === 'ping') return { ok: true, app: 'QLHS', version: QLHS_VERSION, time: Date.now() };\n  if (a === 'login') {\n    var U = users_(), x = U.list.filter(function (z) { return z.u.toLowerCase() === String(q.u || '').toLowerCase(); })[0];\n    if (!x || x.h !== hash_(x.u, String(q.p || ''), x.salt)) err_('Sai t\u00e0i kho\u1ea3n ho\u1eb7c m\u1eadt kh\u1ea9u');\n    if (x.lock) err_('T\u00e0i kho\u1ea3n \u0111\u00e3 b\u1ecb kh\u00f3a. Li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb.');\n    return { ok: true, tok: token_(x.u), me: pub_(x) };\n  }\n  var me = auth_(q.tok);\n  if (a === 'setpass') return setpass_(me, q);\n  if (a === 'users') return { ok: true, users: users_().list.map(function (x) { return me.r === 'admin' ? pub_(x) : { u: x.u, n: x.n }; }) };\n  if (a === 'saveuser') return saveuser_(me, q);\n  if (a === 'deluser') return deluser_(me, q);\n  if (a === 'sync') return sync_(me, q);\n  err_('Thao t\u00e1c kh\u00f4ng h\u1ed7 tr\u1ee3: ' + a);\n}\nfunction setpass_(me, q) {\n  var U = users_(), target = q.u && q.u !== me.u ? q.u : me.u;\n  if (target !== me.u && me.r !== 'admin') err_('Kh\u00f4ng c\u00f3 quy\u1ec1n');\n  var x = U.list.filter(function (z) { return z.u === target; })[0]; if (!x) err_('Kh\u00f4ng th\u1ea5y t\u00e0i kho\u1ea3n');\n  if (target === me.u && !me.must && x.h !== hash_(x.u, String(q.old || ''), x.salt)) err_('M\u1eadt kh\u1ea9u hi\u1ec7n t\u1ea1i kh\u00f4ng \u0111\u00fang');\n  if (String(q.p || '').length < 4) err_('M\u1eadt kh\u1ea9u qu\u00e1 ng\u1eafn');\n  var salt = Utilities.getUuid().slice(0, 8), r = U.t.rows[x.i];\n  r[4] = salt; r[5] = hash_(x.u, q.p, salt); r[6] = target === me.u ? 0 : 1; r[8] = new Date();\n  U.t.dirty[x.i] = 1; flush_(U.t); return { ok: true };\n}\nfunction saveuser_(me, q) {\n  if (me.r !== 'admin') err_('Ch\u1ec9 qu\u1ea3n tr\u1ecb \u0111\u01b0\u1ee3c qu\u1ea3n l\u00fd t\u00e0i kho\u1ea3n');\n  var U = users_(), d = q.user || {}, u = String(d.u || '').trim();\n  if (!/^[A-Za-z0-9_.-]{2,30}$/.test(u)) err_('T\u00ean \u0111\u0103ng nh\u1eadp kh\u00f4ng h\u1ee3p l\u1ec7');\n  var x = U.list.filter(function (z) { return z.u.toLowerCase() === u.toLowerCase(); })[0];\n  var perms = (d.perms || []).filter(function (p) { return ALL_PERMS.indexOf(p) >= 0; }).join(',');\n  if (!x) {\n    if (String(d.p || '').length < 4) err_('M\u1eadt kh\u1ea9u t\u1ed1i thi\u1ec3u 4 k\u00fd t\u1ef1');\n    var salt = Utilities.getUuid().slice(0, 8);\n    U.t.add.push([u, d.n || '', d.r === 'admin' ? 'admin' : 'member', perms, salt, hash_(u, d.p, salt), 1, d.lock ? 1 : 0, new Date()]);\n  } else {\n    if (x.u === me.u && (d.r !== 'admin' || d.lock)) err_('Kh\u00f4ng th\u1ec3 t\u1ef1 h\u1ea1 quy\u1ec1n ho\u1eb7c t\u1ef1 kh\u00f3a t\u00e0i kho\u1ea3n c\u1ee7a m\u00ecnh');\n    var r = U.t.rows[x.i]; r[1] = d.n || ''; r[2] = d.r === 'admin' ? 'admin' : 'member'; r[3] = perms; r[7] = d.lock ? 1 : 0; r[8] = new Date();\n    if (d.p) { var s2 = Utilities.getUuid().slice(0, 8); r[4] = s2; r[5] = hash_(x.u, d.p, s2); r[6] = 1; }\n    U.t.dirty[x.i] = 1;\n  }\n  flush_(U.t); return { ok: true };\n}\nfunction deluser_(me, q) {\n  if (me.r !== 'admin') err_('Ch\u1ec9 qu\u1ea3n tr\u1ecb \u0111\u01b0\u1ee3c x\u00f3a t\u00e0i kho\u1ea3n');\n  if (q.u === me.u) err_('Kh\u00f4ng th\u1ec3 t\u1ef1 x\u00f3a t\u00e0i kho\u1ea3n c\u1ee7a m\u00ecnh');\n  var U = users_(), x = U.list.filter(function (z) { return z.u === q.u; })[0]; if (!x) return { ok: true };\n  U.t.sh.deleteRow(x.i + 2); return { ok: true };\n}\n\n/* ---------------- \u0110\u1ed3ng b\u1ed9 ---------------- */\nfunction mergeP_(a, b, me, isNew) {\n  // a: b\u1ea3n tr\u00ean m\u00e1y ch\u1ee7 (ho\u1eb7c null), b: b\u1ea3n g\u1eedi l\u00ean. Tr\u1ea3 v\u1ec1 b\u1ea3n h\u1ee3p nh\u1ea5t.\n  var r = a ? JSON.parse(JSON.stringify(a)) : { id: b.id, doanId: b.doanId, ts: {} };\n  r.ts = r.ts || {}; var bt = b.ts || {}, changed = !a;\n  Object.keys(GROUPS).forEach(function (g) {\n    var need = g === 'info' ? (isNew ? (b.added ? 'add' : 'import') : 'edit') : g;\n    var ok = can_(me, need) || (isNew && g === 'info' && (can_(me, 'add') || can_(me, 'import'))) ||\n      (g === 'kk' && !b.kk && (can_(me, 'phat') || can_(me, 'thu')));\n    if (!ok) return;\n    var ta = r.ts[g] || 0, tb = bt[g] || 0, f = g === 'info' ? infoFields_(b) : GROUPS[g];\n    if (!a) { f.forEach(function (k) { r[k] = b[k] === undefined ? null : b[k]; }); r.ts[g] = tb; return; }\n    if ((g === 'phat' || g === 'thu') && r[g] && b[g]) {\n      if (b[g] < r[g]) { f.forEach(function (k) { r[k] = b[k]; }); changed = true; }\n      if (tb > ta) { r.ts[g] = tb; changed = true; }\n      return;\n    }\n    if (tb > ta) { f.forEach(function (k) { r[k] = b[k] === undefined ? null : b[k]; }); r.ts[g] = tb; changed = true; }\n  });\n  return { p: r, changed: changed };\n}\nfunction infoFields_(b) {\n  // nh\u00f3m \"info\" = c\u00e1c tr\u01b0\u1eddng c\u1ed1 \u0111\u1ecbnh + m\u1ecdi tr\u01b0\u1eddng m\u1edbi m\u00e0 webapp g\u1eedi l\u00ean (VD: dv \u2013 d\u1ecbch v\u1ee5 BNN)\n  var other = ['id', 'doanId', 'ts', 'rev', 'del', '_d'], f = GROUPS.info.slice();\n  Object.keys(GROUPS).forEach(function (k) { if (k !== 'info') other = other.concat(GROUPS[k]); });\n  Object.keys(b || {}).forEach(function (k) { if (other.indexOf(k) < 0 && f.indexOf(k) < 0) f.push(k); });\n  return f;\n}\nfunction canDoan_(me, d) {\n  if (!d) return false; if (me.r === 'admin') return true;\n  var m = (d.meta && d.meta.members) || []; return !m.length || m.indexOf(me.u) >= 0;\n}\nfunction sync_(me, q) {\n  var pr = PropertiesService.getScriptProperties(), rev = +pr.getProperty('REV') || 0;\n  var D = table_(SH.DOAN), N = table_(SH.NG), L = table_(SH.LOG);\n  var since = +q.since || 0, now = new Date(), res = { sentDoan: 0, sentP: 0, sentLog: 0, skip: 0 };\n  var doan = {}; D.rows.forEach(function (r) { try { doan[r[0]] = JSON.parse(r[12]); } catch (x) { } });\n  function writeDoan(d) {\n    var m = d.meta || {}; rev++; d.rev = rev;\n    var row = [d.id, rev, d.name || '', m.cty || '', m.tuNgay || '', m.denNgay || '', m.diaDiem || '', m.truongDoan || '', m.trangThai || '', (m.members || []).join(', '), d.del ? 1 : 0, now, JSON.stringify(d)];\n    if (D.idx[d.id] != null) { D.rows[D.idx[d.id]] = row; D.dirty[D.idx[d.id]] = 1; } else { D.idx[d.id] = 'n'; D.add.push(row); }\n    doan[d.id] = d;\n  }\n  /* 1. \u0110o\u00e0n kh\u00e1m */\n  (q.doans || []).forEach(function (b) {\n    var a = doan[b.id];\n    if (!a) {\n      if (b.del) return;\n      if (!can_(me, 'doan') && !can_(me, 'import')) { res.skip++; return; }\n      writeDoan({ id: b.id, name: b.name, meta: b.meta || {}, mts: b.mts || Date.now(), created: b.created || Date.now(), by: me.u }); res.sentDoan++; return;\n    }\n    if (!canDoan_(me, a) || a.del) { res.skip++; return; }\n    if (b.del) { if (me.r !== 'admin') { res.skip++; return; } a.del = 1; a.mts = Math.max(a.mts || 0, b.mts || Date.now()); writeDoan(a); res.sentDoan++; return; }\n    if ((b.mts || 0) > (a.mts || 0)) {\n      if (!can_(me, 'doan') && !can_(me, 'import')) { res.skip++; return; }\n      a.name = b.name; var oldMembers = (a.meta || {}).members; a.meta = b.meta || {}; if (me.r !== 'admin') a.meta.members = oldMembers || [];\n      a.mts = b.mts; writeDoan(a); res.sentDoan++;\n    }\n  });\n  /* 2. H\u1ed3 s\u01a1 */\n  var pget = function (i) { try { return JSON.parse(N.rows[i][16]); } catch (x) { return null; } };\n  var addMap = {};\n  (q.people || []).forEach(function (b) {\n    var d = doan[b.doanId]; if (!d || d.del || !canDoan_(me, d)) { res.skip++; return; }\n    var i = N.idx[b.id], a = i != null ? pget(i) : (addMap[b.id] != null ? JSON.parse(N.add[addMap[b.id]][16]) : null);\n    var m;\n    if (b.del) {\n      if (!a || a.del) return;\n      if (!can_(me, 'edit') && !can_(me, 'import')) { res.skip++; return; }\n      a.del = 1; a.ts = a.ts || {}; a.ts.del = b.ts && b.ts.del || Date.now(); m = { p: a, changed: true };\n    } else {\n      if (a && a.del) { res.skip++; return; }\n      m = mergeP_(a, b, me, !a);\n      if (!a && !m.p.hoTen) { res.skip++; return; }\n    }\n    if (!m.changed) return;\n    rev++; var p = m.p; p.rev = rev; p.doanId = b.doanId;\n    var row = [p.id, p.doanId, rev, p.stt == null ? '' : p.stt, p.maNV || '', p.hoTen || '', p.boPhan || '', p.namSinh || '', p.gioiTinh || '', p.barcode || '', d_(p.phat), p.phatBy || '', d_(p.thu), p.thuBy || '', p.kk ? 'X' : (p.thai ? 'C\u00d3 THAI \u2013 KH\u00d4NG XQ' : ''), p.del ? 1 : 0, JSON.stringify(p)];\n    if (i != null) { N.rows[i] = row; N.dirty[i] = 1; }\n    else if (addMap[b.id] != null) N.add[addMap[b.id]] = row;\n    else { addMap[b.id] = N.add.length; N.add.push(row); }\n    res.sentP++;\n  });\n  /* 3. Nh\u1eadt k\u00fd */\n  var keys = {}; L.rows.forEach(function (r) { keys[r[8]] = 1; });\n  (q.logs || []).forEach(function (l) {\n    var d = doan[l.doanId]; if (!d || !canDoan_(me, d)) return;\n    var k = [l.t, l.u, l.a, l.id || '', l.raw || ''].join('|'); if (keys[k]) return; keys[k] = 1;\n    rev++; L.add.push([rev, l.doanId, new Date(l.t), l.u || me.u, l.a || '', l.id || '', l.raw || '', q.dev || '', k]); res.sentLog++;\n  });\n  flush_(D); flush_(N); flush_(L);\n  pr.setProperty('REV', String(rev));\n  /* 4. Tr\u1ea3 v\u1ec1 thay \u0111\u1ed5i k\u1ec3 t\u1eeb \"since\" */\n  var outD = [], outP = [], outL = [], ok = {};\n  Object.keys(doan).forEach(function (id) { var d = doan[id]; ok[id] = canDoan_(me, d) && !d.del; if ((d.rev || 0) > since && (ok[id] || d.del)) outD.push(d); });\n  // \u0111o\u00e0n v\u1eeba \u0111\u01b0\u1ee3c ph\u00e2n c\u00f4ng cho th\u00e0nh vi\u00ean: g\u1eedi l\u1ea1i to\u00e0n b\u1ed9 h\u1ed3 s\u01a1 c\u1ee7a \u0111o\u00e0n \u0111\u00f3\n  var known = {}; (q.known || []).forEach(function (id) { known[id] = 1; });\n  var full = {}; if (since > 0) Object.keys(ok).forEach(function (id) { if (ok[id] && !known[id]) { full[id] = 1; if (outD.indexOf(doan[id]) < 0) outD.push(doan[id]); } });\n  N.rows.concat(N.add).forEach(function (r) { if ((+r[2] > since || full[r[1]]) && ok[r[1]]) { try { outP.push(JSON.parse(r[16])); } catch (x) { } } });\n  var Ls = L.rows.concat(L.add).filter(function (r) { return +r[0] > since && ok[r[1]]; });\n  if (since === 0 && Ls.length > 3000) Ls = Ls.slice(-3000);\n  Ls.forEach(function (r) { outL.push({ rev: +r[0], doanId: r[1], t: new Date(r[2]).getTime(), u: r[3], a: r[4], id: r[5] || null, raw: r[6] }); });\n  return { ok: true, version: QLHS_VERSION, rev: rev, me: pub_(me), doans: outD, people: outP, logs: outL, res: res,\n    users: users_().list.map(function (x) { return { u: x.u, n: x.n }; }), time: Date.now() };\n}\n";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=(n,l=2)=>String(n).padStart(l,'0');
@@ -589,8 +624,60 @@ const dayLab=k=>{const [y,m,d]=k.split('-');return d+'/'+m+'/'+y;};
 const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toUpperCase().replace(/\s+/g,' ').trim();
 const normCode=s=>String(s??'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
 const sexOf=g=>{const f=fold(g);return f.startsWith('NU')||f==='F'||f==='FEMALE'?'NỮ':(f.startsWith('NAM')||f==='M'||f==='MALE'?'NAM':'');};
-function store(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));return true;}catch(e){UI.toast('⚠ Không lưu được dữ liệu vào trình duyệt: '+e.message);return false;}}
-function load(k,d){try{const v=localStorage.getItem(LS+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+/* ---------- KHO DỮ LIỆU: IndexedDB (hàng trăm MB – vài GB) + bộ đệm trong RAM ----------
+   Trước đây dùng localStorage (giới hạn ~5 MB/trang web) nên nhanh đầy.
+   Nay dữ liệu nằm trong IndexedDB; lần mở đầu tiên tự chuyển dữ liệu cũ sang. */
+const clone=v=>v==null?v:(typeof structuredClone==='function'?structuredClone(v):JSON.parse(JSON.stringify(v)));
+const KV={
+  db:null, mem:new Map(), ok:false, err:null, warned:false,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('QLHS_DB',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('kv'))r.result.createObjectStore('kv');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('IndexedDB bị chặn'));});},
+  done(tx){return new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error||new Error('abort'));});},
+  async init(){
+    try{
+      if(!window.indexedDB)throw new Error('Trình duyệt không hỗ trợ IndexedDB');
+      this.db=await this.open();
+      await new Promise((res,rej)=>{const rq=this.db.transaction('kv','readonly').objectStore('kv').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){this.mem.set(c.key,c.value);c.continue();}else res();};rq.onerror=()=>rej(rq.error);});
+      // chuyển dữ liệu cũ từ localStorage sang IndexedDB (1 lần)
+      const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS))old.push(k);}
+      if(old.length){
+        const tx=this.db.transaction('kv','readwrite'),st=tx.objectStore('kv');
+        for(const k of old){const kk=k.slice(LS.length);if(this.mem.has(kk))continue;try{const v=JSON.parse(localStorage.getItem(k));this.mem.set(kk,v);st.put(v,kk);}catch(e){}}
+        await this.done(tx); old.forEach(k=>localStorage.removeItem(k));
+      }
+      this.ok=true;
+      try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+    }catch(e){this.ok=false;this.err=e;console.warn('IndexedDB lỗi, dùng localStorage',e);}
+  },
+  fail(e){
+    this.err=e; const q=/quota/i.test(String(e&&(e.name+e.message)));
+    if(this.warned)return; this.warned=true; setTimeout(()=>this.warned=false,60000);
+    try{UI.modal(`<h3>⚠ Không lưu được dữ liệu vào máy</h3><p>${q?'Ổ đĩa của máy gần đầy hoặc trình duyệt giới hạn dung lượng.':'Lỗi kho dữ liệu trình duyệt: '+esc(e&&e.message||e)}</p><p>Hãy: bấm <b>⟳ Đồng bộ</b> (nếu dùng máy chủ), <b>sao lưu</b> trong Cài đặt, dọn bớt ổ C:, hoặc vào Cài đặt → <b>Bộ nhớ trên máy</b> để rút gọn nhật ký / gỡ đoàn đã xong khỏi máy.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="UI.closeModal()">Đã hiểu</button></div>`);}catch(x){alert('Không lưu được dữ liệu: '+(e&&e.message));}
+  },
+  put(k,v){
+    if(!this.ok){try{localStorage.setItem(LS+k,JSON.stringify(v));return true;}catch(e){this.fail(e);return false;}}
+    let c; try{c=clone(v);}catch(e){c=JSON.parse(JSON.stringify(v));}
+    this.mem.set(k,c);
+    try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(c,k);tx.onabort=tx.onerror=()=>this.fail(tx.error);}catch(e){this.fail(e);return false;}
+    return true;
+  },
+  get(k,d){
+    if(!this.ok){try{const v=localStorage.getItem(LS+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+    return this.mem.has(k)?clone(this.mem.get(k)):d;
+  },
+  del(k){
+    if(!this.ok){localStorage.removeItem(LS+k);return;}
+    this.mem.delete(k); try{this.db.transaction('kv','readwrite').objectStore('kv').delete(k);}catch(e){}
+  },
+  async usage(){
+    let used=0,quota=0,persisted=false;
+    try{const e=await navigator.storage.estimate();used=e.usage||0;quota=e.quota||0;}catch(e){}
+    try{persisted=await navigator.storage.persisted();}catch(e){}
+    return {used,quota,persisted};
+  }
+};
+function store(k,v){return KV.put(k,v);}
+function load(k,d){return KV.get(k,d);}
+function unstore(k){KV.del(k);}
 function copyText(t){navigator.clipboard?.writeText(t).then(()=>UI.toast('Đã sao chép'),()=>prompt('Sao chép:',t));}
 function durMin(a,b){return Math.round((b-a)/60000);}
 function fmtDur(m){if(m==null||isNaN(m))return'';const h=Math.floor(m/60);return h+':'+pad(m%60);}
@@ -690,8 +777,8 @@ const LIC=(function(){
 /* =====================================================================
    PHÂN QUYỀN
    ===================================================================== */
-const PERMS=[['phat','Phát hồ sơ'],['thu','Thu hồ sơ'],['kk','Đánh dấu không khám'],['add','Thêm người (CCCD)'],['edit','Sửa / xóa thông tin'],['import','Nhập danh sách'],['doan','Tạo / sửa đoàn khám'],['export','In – xuất báo cáo']];
-const DEF_PERMS=['phat','thu','kk','add','export'];
+const PERMS=[['phat','Phát hồ sơ'],['thu','Thu hồ sơ'],['kk','Đánh dấu không khám'],['thai','Đánh dấu có thai (không chụp XQ)'],['add','Thêm người (CCCD)'],['edit','Sửa / xóa thông tin'],['import','Nhập danh sách'],['doan','Tạo / sửa đoàn khám'],['export','In – xuất báo cáo']];
+const DEF_PERMS=['phat','thu','kk','thai','add','export'];
 function can(p){const c=AUTH.cur;return !!c&&(c.r==='admin'||(c.perms||[]).includes(p));}
 function need(p,msg){if(can(p))return true;UI.toast('⛔ Tài khoản của bạn không có quyền: '+(msg||(PERMS.find(x=>x[0]===p)||[])[1]||p));UI.beep(false);return false;}
 function canDoan(meta){const c=AUTH.cur;if(!c)return false;if(c.r==='admin')return true;const m=(meta&&meta.members)||[];return !m.length||m.includes(c.u);}
@@ -784,9 +871,9 @@ const AUTH=(function(){
       if(!await SYNC.test('2'))return; const u=$('srvUrl2').value.trim(); if(u===load('srvUrl',''))return UI.closeModal();
       const hasData=DB.list().some(x=>x.n)&&!load('srvUrl','');
       const push=hasData&&confirm('Máy này đang có dữ liệu đoàn khám. Đưa lên máy chủ khi đăng nhập?\n(OK = đưa lên · Cancel = chỉ giữ trên máy)');
-      store('srvUrl',u);store('rev',0);localStorage.removeItem(LS+'tok');SYNC.adopt(push);UI.closeModal();AUTH.showLogin();
+      store('srvUrl',u);store('rev',0);unstore('tok');SYNC.adopt(push);UI.closeModal();AUTH.showLogin();
     },
-    serverOff(){const n=SYNC.pending();if(!confirm((n?'Còn '+n+' thay đổi CHƯA gửi lên máy chủ!\n':'')+'Quay về chế độ máy đơn?'))return;localStorage.removeItem(LS+'srvUrl');localStorage.removeItem(LS+'tok');UI.closeModal();AUTH.showLogin();},
+    serverOff(){const n=SYNC.pending();if(!confirm((n?'Còn '+n+' thay đổi CHƯA gửi lên máy chủ!\n':'')+'Quay về chế độ máy đơn?'))return;unstore('srvUrl');unstore('tok');UI.closeModal();AUTH.showLogin();},
     /* ---- quản lý tài khoản ---- */
     async list(){
       if(!SYNC.on())return users();
@@ -874,7 +961,7 @@ const AUTH=(function(){
 /* =====================================================================
    DỮ LIỆU ĐOÀN KHÁM (lưu trên máy, ghi nhận thay đổi để đồng bộ)
    ===================================================================== */
-const GROUPS={info:['stt','maNV','hoTen','boPhan','cty','namSinh','gioiTinh','barcode','cccd','dc','ngayCap','note','added','addedBy'],phat:['phat','phatBy'],thu:['thu','thuBy'],kk:['kk']};
+const GROUPS={info:['stt','maNV','hoTen','boPhan','cty','namSinh','gioiTinh','barcode','cccd','dc','ngayCap','note','added','addedBy','dv'],phat:['phat','phatBy'],thu:['thu','thuBy'],kk:['kk'],thai:['thai','thaiBy']};
 const gsig=(x,g)=>JSON.stringify(GROUPS[g].map(k=>x[k]==null?null:x[k]));
 function summary(p){let dp=0,dt=0,kk=0,dirty=(p.dead||[]).length+(p._dm?1:0);for(const x of p.people){if(x.phat)dp++;if(x.thu)dt++;if(x.kk)kk++;if(x._d)dirty++;}return {n:p.people.length,dp,dt,kk,dirty,logs:(p.log||[]).filter(l=>!l._s).length};}
 const DB={
@@ -888,7 +975,7 @@ const DB={
     Object.assign(it,{name:p.name,meta:p.meta||{},updated:p.updated,synced:p.synced?1:0,...s});
     DB.saveList(l); SYNC.render();
   },
-  remove(id){localStorage.removeItem(LS+'P_'+id);DB.saveList(DB.list().filter(x=>x.id!==id));}
+  remove(id){unstore('P_'+id);DB.saveList(DB.list().filter(x=>x.id!==id));}
 };
 let P=null;            // đoàn khám đang làm việc
 let IDX=null;          // chỉ mục tra cứu
@@ -985,10 +1072,11 @@ const SYNC={
     SYNC.busy=true;SYNC.render();
     const c=SYNC.collect(); const since=load('rev',0);
     try{
-      const j=await SYNC.call({a:'sync',tok:SYNC.tok(),since,dev:LIC.machineId(),known:DB.list().filter(x=>x.synced).map(x=>x.id),doans:c.doans,people:c.people,logs:c.logs},120000);
+      const j=await SYNC.call({a:'sync',tok:SYNC.tok(),since,dev:LIC.machineId(),known:DB.list().filter(x=>x.synced).map(x=>x.id).concat(load('offloaded',[])),doans:c.doans,people:c.people,logs:c.logs},120000);
       const got=SYNC.apply(j,c);
       store('rev',j.rev); store('lastSyncOk',Date.now()); SYNC.err=''; SYNC.errMsg='';
       store('usersCache',j.users||[]); AUTH.updateMe(j.me);
+      if(!(j.version>='2.2')&&!SYNC.warnedVer){SYNC.warnedVer=1;UI.modal(`<h3>⚠ Cần cập nhật máy chủ đồng bộ</h3><p>Máy chủ Google Apps Script đang là bản cũ nên các tính năng mới (<b>dịch vụ khám BNN</b>, <b>đánh dấu có thai – không chụp X-quang</b>) chưa đồng bộ được giữa các máy.</p><p>Quản trị vào <b>Cài đặt → Máy chủ đồng bộ → Hướng dẫn</b>, sao chép mã máy chủ mới, dán đè vào Apps Script rồi <b>Triển khai → Quản lý triển khai → ✏️ → Phiên bản mới → Triển khai</b> (URL giữ nguyên).</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="UI.closeModal()">Đã hiểu</button></div>`);}
       if(manual)UI.toast(`✔ Đồng bộ xong · gửi ${c.people.length} hồ sơ, ${c.logs.length} nhật ký · nhận ${got} thay đổi`+(j.res&&j.res.skip?` · ${j.res.skip} mục bị từ chối do không đủ quyền`:''));
     }catch(e){
       if(e.code==='auth'){SYNC.needLogin=true;SYNC.err='auth';if(manual)AUTH.relogin();}
@@ -1012,7 +1100,9 @@ const SYNC={
       for(const l of p.log||[])if(s.logs.has(l))l._s=1;
     }
     // đoàn khám từ máy chủ
+    const OFF=new Set(load('offloaded',[]));
     for(const d of j.doans||[]){
+      if(OFF.has(d.id))continue;
       got++;
       if(d.del){if(P&&P.id===d.id){P=null;store('cur',null);}touched.delete(d.id);DB.remove(d.id);continue;}
       let p=getP(d.id);
@@ -1023,6 +1113,7 @@ const SYNC={
     // hồ sơ
     const byP=new Map();
     for(const r of j.people||[]){
+      if(OFF.has(r.doanId))continue;
       got++; const p=getP(r.doanId); if(!p)continue;
       if(!byP.has(p.id))byP.set(p.id,new Map(p.people.map((x,i)=>[x.id,i])));
       const ix=byP.get(p.id), i=ix.get(r.id);
@@ -1041,9 +1132,10 @@ const SYNC={
     for(const p of touched.values())p.people=p.people.filter(Boolean);
     // nhật ký
     for(const l of j.logs||[]){
+      if(OFF.has(l.doanId))continue;
       const p=getP(l.doanId); if(!p)continue; p._lk=p._lk||new Set((p.log||[]).map(z=>z.t+'|'+z.u+'|'+z.a+'|'+(z.id||'')));
       const k=l.t+'|'+l.u+'|'+l.a+'|'+(l.id||''); if(p._lk.has(k))continue; p._lk.add(k);
-      p.log.push({t:l.t,m:/^Thu/.test(l.a)?'thu':/không khám/i.test(l.a)?'kk':/^Phát/.test(l.a)?'phat':'sv',id:l.id,raw:l.raw,c:'ok',a:l.a,u:l.u,_s:1});
+      p.log.push({t:l.t,m:/^Thu/.test(l.a)?'thu':/không khám/i.test(l.a)?'kk':/có thai/i.test(l.a)?'thai':/^Phát/.test(l.a)?'phat':'sv',id:l.id,raw:l.raw,c:'ok',a:l.a,u:l.u,_s:1});
     }
     for(const p of touched.values()){delete p._lk;p.log.sort((a,b)=>b.t-a.t);if(p.log.length>20000)p.log.length=20000;DB.save(p);}
     if(P&&touched.has(P.id)){P=touched.get(P.id);buildIndex();snapShadow();}
@@ -1061,7 +1153,7 @@ const SYNC={
     const old=load('srvUrl',null); store('srvUrl',u);
     try{const j=await SYNC.call({a:'ping'},20000);M.innerHTML='<span class="pill p-ok">✔ Kết nối được máy chủ QLHS v'+esc(j.version)+'</span>';return true;}
     catch(e){M.innerHTML='<span class="pill p-bad">'+esc(e.message)+'</span>';return false;}
-    finally{if(old==null)localStorage.removeItem(LS+'srvUrl');else store('srvUrl',old);}
+    finally{if(old==null)unstore('srvUrl');else store('srvUrl',old);}
   },
   adopt(push){ // khi chuyển máy đơn → online
     if(push){SYNC.markAllDirty();return;}
@@ -1073,14 +1165,14 @@ const SYNC={
     const u=$('srvUrl').value.trim();
     const hasData=DB.list().some(x=>x.n)&&!load('srvUrl','');
     const push=hasData&&confirm('Đưa các đoàn khám đang có trên máy này lên máy chủ?\n(OK = đưa lên · Cancel = không)');
-    store('srvUrl',u); store('rev',0); localStorage.removeItem(LS+'tok');
+    store('srvUrl',u); store('rev',0); unstore('tok');
     SYNC.adopt(push);
     UI.modal(`<h3>Đã lưu máy chủ đồng bộ</h3><p>Từ giờ đăng nhập bằng <b>tài khoản trên máy chủ</b> (lần đầu: admin / 123456).</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="AUTH.logout()">Đăng nhập lại</button></div>`);
   },
   disconnect(){
     if(!AUTH.isAdmin())return;
     const n=SYNC.pending(); if(!confirm((n?'Còn '+n+' thay đổi CHƯA gửi lên máy chủ!\n':'')+'Ngắt máy chủ, quay về chế độ máy đơn (tài khoản trên máy)?'))return;
-    localStorage.removeItem(LS+'srvUrl');localStorage.removeItem(LS+'tok');AUTH.logout();
+    unstore('srvUrl');unstore('tok');AUTH.logout();
   }
 };
 window.addEventListener('online',()=>{SYNC.err='';SYNC.render();SYNC.schedule(500);});
@@ -1094,21 +1186,21 @@ function stOf(x){
   return 'cp';
 }
 const ST_LABEL={cp:['Chưa phát','p-mute'],dk:['Đang khám','p-info'],dt:['Đã thu','p-ok'],qh:['Quá hạn','p-warn'],tcp:['Thu – chưa phát','p-bad'],kk:['Không khám','p-mute']};
-function stPill(x){const s=stOf(x);return `<span class="pill ${ST_LABEL[s][1]}">${ST_LABEL[s][0]}</span>`;}
+function stPill(x){const s=stOf(x);return `<span class="pill ${ST_LABEL[s][1]}">${ST_LABEL[s][0]}</span>`+(x.thai?' <span class="pill p-thai" title="Có thai – không chụp X-quang">🤰 Không chụp XQ</span>':'');}
 function matchSt(x,f){
   if(!f)return true; const s=stOf(x);
   switch(f){case 'cp':return !x.phat&&!x.kk; case 'dp':return !!x.phat; case 'dk':return !!x.phat&&!x.thu&&!x.kk; case 'dt':return !!x.thu;
-    case 'tcp':return s==='tcp'; case 'qh':return s==='qh'; case 'kk':return !!x.kk; case 'add':return !!x.added; case 'all':return true;}
+    case 'tcp':return s==='tcp'; case 'qh':return s==='qh'; case 'kk':return !!x.kk; case 'thai':return !!x.thai; case 'ct':return !x.thu&&!x.kk; case 'add':return !!x.added; case 'all':return true;}
   return true;
 }
 function stats(){
-  const s={tot:0,nam:0,nu:0,dp:0,dpNam:0,dpNu:0,cp:0,cpNam:0,cpNu:0,dt:0,dk:0,tcp:0,qh:0,kk:0,durSum:0,durN:0,days:{},bp:{},cty:{}};
+  const s={tot:0,nam:0,nu:0,dp:0,dpNam:0,dpNu:0,cp:0,cpNam:0,cpNu:0,dt:0,dk:0,tcp:0,qh:0,kk:0,thai:0,durSum:0,durN:0,days:{},bp:{},cty:{}};
   if(!P)return s;
   for(const x of P.people){
     const sx=sexOf(x.gioiTinh); s.tot++; if(sx==='NAM')s.nam++; else if(sx==='NỮ')s.nu++;
     if(x.phat){s.dp++; if(sx==='NAM')s.dpNam++; else if(sx==='NỮ')s.dpNu++; const k=dayKey(x.phat); s.days[k]=(s.days[k]||0)+1;}
     else if(!x.kk){s.cp++; if(sx==='NAM')s.cpNam++; else if(sx==='NỮ')s.cpNu++;}
-    if(x.thu)s.dt++; if(x.phat&&!x.thu&&!x.kk)s.dk++; if(x.kk)s.kk++;
+    if(x.thu)s.dt++; if(x.phat&&!x.thu&&!x.kk)s.dk++; if(x.kk)s.kk++; if(x.thai)s.thai++;
     const st=stOf(x); if(st==='tcp')s.tcp++; if(st==='qh')s.qh++;
     if(x.phat&&x.thu&&st==='dt'){s.durSum+=durMin(x.phat,x.thu);s.durN++;}
     for(const [key,obj] of [[x.boPhan||'(Trống)',s.bp],[x.cty||'(Trống)',s.cty]]){
@@ -1143,8 +1235,9 @@ const UI={
   refocus(){if(UI.tab==='phat')$('inPhat').focus();else if(UI.tab==='thu')$('inThu').focus();},
   renderTab(){
     const t=UI.tab;
+    $('dlDV').innerHTML=[...new Set(DV_ORDER.concat(dvList().map(z=>z[0])))].map(v=>`<option value="${esc(v)}">`).join('');
     if(t==='doan')DOAN.render(); else if(t==='dash')DASH.render(); else if(t==='phat'||t==='thu')SCAN.renderSide(); else if(t==='list')LIST.render(true);
-    else if(t==='add')ADD.render(); else if(t==='report')REP.render(); else if(t==='setting'){APP.renderServer();AUTH.render();LIC.render();APP.renderLogo();$('userNote').textContent=SYNC.on()?'Tài khoản lưu trên máy chủ – dùng chung mọi máy.':'Tài khoản chỉ lưu trên máy này.';}
+    else if(t==='add')ADD.render(); else if(t==='report')REP.render(); else if(t==='setting'){MEM.render();APP.renderServer();AUTH.render();LIC.render();APP.renderLogo();$('userNote').textContent=SYNC.on()?'Tài khoản lưu trên máy chủ – dùng chung mọi máy.':'Tài khoản chỉ lưu trên máy này.';}
   },
   fillSel(el,opts,first){const v=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;}
 };
@@ -1156,6 +1249,20 @@ document.addEventListener('click',e=>{if((UI.tab==='phat'||UI.tab==='thu')&&!e.t
    TỔNG QUAN
    ===================================================================== */
 const DASH={
+  dvStats(){
+    const rows=[]; const by=d=>{const pp=(P?.people||[]).filter(x=>dvHas(x,d));const c=f=>pp.filter(x=>matchSt(x,f)).length;
+      return {tot:pp.length,nam:pp.filter(x=>sexOf(x.gioiTinh)==='NAM').length,nu:pp.filter(x=>sexOf(x.gioiTinh)==='NỮ').length,dp:c('dp'),cp:c('cp'),dt:c('dt'),dk:c('dk'),ct:c('ct'),kk:c('kk'),thai:c('thai')};};
+    const l=dvList(); if(!l.length)return rows;
+    rows.push(['*','Tất cả người khám BNN',by('*')]); for(const [d] of l)rows.push([d,d,by(d)]); return rows;
+  },
+  renderDv(){
+    const rs=DASH.dvStats();
+    if(!rs.length){$('dvTbl').innerHTML='<p class="muted" style="margin:0">Đoàn này chưa có dữ liệu dịch vụ BNN. Khi nhập Excel, tích chọn các cột như <b>Đo CNHH, Thính lực, Sắc giác, Chụp cổ tay, CSTL, Huyết đồ…</b> (đánh dấu X) – hoặc dùng chế độ <b>“Chỉ cập nhật dịch vụ BNN”</b> để nạp danh sách BNN riêng.</p>';return;}
+    const a=(d,f,v)=>`<a href="#" onclick="LIST.go('${f}',${JSON.stringify(d).replace(/"/g,'&quot;')});return false">${v}</a>`;
+    $('dvTbl').innerHTML=`<div class="tblwrap"><table class="t dvtb"><tr><th>Dịch vụ</th><th class="num">Tổng</th><th class="num">Nam</th><th class="num">Nữ</th><th class="num">Đã phát</th><th class="num">Chưa phát</th><th class="num">Đã thu</th><th class="num">Chưa thu</th><th class="num">Không khám</th><th class="num">Có thai</th><th style="width:20%">Tiến độ thu</th></tr>`+
+      rs.map(([d,lab,v],i)=>{const r=v.tot?v.dt/v.tot:0;return `<tr style="${i===0?'background:#f3f8fb;font-weight:700':''}"><td>${i===0?'<b>'+lab+'</b>':'🩺 '+esc(lab)}</td><td class="num">${a(d,'',v.tot)}</td><td class="num">${v.nam}</td><td class="num">${v.nu}</td><td class="num">${a(d,'dp',v.dp)}</td><td class="num">${a(d,'cp',v.cp)}</td><td class="num">${a(d,'dt',v.dt)}</td><td class="num">${a(d,'ct',v.ct)}</td><td class="num">${v.kk?a(d,'kk',v.kk):''}</td><td class="num">${v.thai?a(d,'thai',v.thai):''}</td>
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar g" style="flex:1"><i style="width:${r*100}%"></i></div><span class="muted" style="width:38px;text-align:right">${Math.round(r*100)}%</span></div></td></tr>`;}).join('')+'</table></div><div class="muted" style="font-size:12px;margin-top:6px">Bấm vào con số để mở danh sách tương ứng (lọc sẵn dịch vụ + trạng thái).</div>';
+  },
   render(){
     $('dashEmpty').classList.toggle('hidden',!!(P&&P.people.length));
     const s=stats(); const pc=(a,b)=>b?Math.round(a*100/b)+'%':'–';
@@ -1169,6 +1276,7 @@ const DASH={
       k('r','Thu – chưa phát',s.tcp,'Cần kiểm tra lại','tcp')+
       k('w','Quá hạn',s.qh,'Thu khác ngày phát','qh')+
       k('m','Không khám',s.kk,'Đã đánh dấu','kk')+
+      k('w','Có thai',s.thai,'Không chụp X-quang','thai')+
       `<div class="kpi g"><div class="t">TG khám trung bình</div><div class="v">${s.durN?fmtDur(Math.round(s.durSum/s.durN)):'–'}</div><div class="s">giờ:phút (${s.durN} hồ sơ)</div></div>`;
     const days=Object.keys(s.days).sort(); const mx=Math.max(1,...days.map(d=>s.days[d]));
     $('dayChart').innerHTML=days.length?`<div class="daybars">${days.map(d=>`<div class="c" title="${dayLab(d)}: ${s.days[d]} hồ sơ"><div class="n">${s.days[d]}</div><div class="col" style="height:${Math.max(2,s.days[d]/mx*130)}px"></div></div>`).join('')}</div><div class="daylab">${days.map(d=>`<span>${d.slice(8)}/${d.slice(5,7)}</span>`).join('')}</div>`:'<p class="muted">Chưa phát hồ sơ nào.</p>';
@@ -1177,7 +1285,7 @@ const DASH={
       <tr><td><b>Nữ</b></td><td class="num">${s.nu}</td><td class="num">${s.dpNu}</td><td class="num">${s.cpNu}</td></tr></table>`;
     const grp=(o,lab)=>{const ks=Object.keys(o).sort((a,b)=>o[b].tot-o[a].tot);
       return ks.length?`<div class="tblwrap" style="max-height:360px"><table class="t"><tr><th>${lab}</th><th class="num">Tổng</th><th class="num">Đã phát</th><th class="num">Đã thu</th><th class="num">Không khám</th><th style="width:28%">Tiến độ thu</th></tr>${ks.map(kk=>{const v=o[kk];const r=v.tot?v.dt/v.tot:0;return `<tr><td>${esc(kk)}</td><td class="num">${v.tot}</td><td class="num">${v.dp}</td><td class="num">${v.dt}</td><td class="num">${v.kk||''}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap"><div class="bar g" style="flex:1"><i style="width:${r*100}%"></i></div><span class="muted" style="width:38px;text-align:right">${Math.round(r*100)}%</span></div></td></tr>`;}).join('')}</table></div>`:'<p class="muted">—</p>';};
-    $('bpTbl').innerHTML=grp(s.bp,'Bộ phận'); $('ctyTbl').innerHTML=grp(s.cty,'CTY / đơn vị');
+    DASH.renderDv(); $('bpTbl').innerHTML=grp(s.bp,'Bộ phận'); $('ctyTbl').innerHTML=grp(s.cty,'CTY / đơn vị');
   }
 };
 
@@ -1186,10 +1294,10 @@ const DASH={
    ===================================================================== */
 const SCAN={
   thuMode:'thu',
-  setThuMode(m){SCAN.thuMode=m;$('mThu').classList.toggle('on',m==='thu');$('mKK').classList.toggle('on',m==='kk');
-    $('thuBox').className='scanbox '+(m==='kk'?'kk':'thu');
-    $('thuTitle').textContent=m==='kk'?'🚫 ĐÁNH DẤU KHÔNG KHÁM':'📥 THU HỒ SƠ';
-    $('thuDesc').textContent=m==='kk'?'Quét mã người không tham gia khám để loại khỏi danh sách chưa phát. Quét lại lần nữa để bỏ đánh dấu.':'Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.';
+  setThuMode(m){SCAN.thuMode=m;$('mThu').classList.toggle('on',m==='thu');$('mKK').classList.toggle('on',m==='kk');$('mThai').classList.toggle('on',m==='thai');
+    $('thuBox').className='scanbox '+(m==='kk'?'kk':m==='thai'?'thai':'thu');
+    $('thuTitle').textContent=m==='kk'?'🚫 ĐÁNH DẤU KHÔNG KHÁM':m==='thai'?'🤰 CÓ THAI – KHÔNG CHỤP X-QUANG':'📥 THU HỒ SƠ';
+    $('thuDesc').textContent=m==='kk'?'Quét mã người không tham gia khám để loại khỏi danh sách chưa phát. Quét lại lần nữa để bỏ đánh dấu.':m==='thai'?'Quét mã / gõ tên người đang có thai để đánh dấu KHÔNG CHỤP X-QUANG (vẫn khám các mục khác). Quét lại lần nữa để bỏ đánh dấu.':'Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.';
     $('inThu').focus();},
   find(raw){
     const k=normCode(raw); if(!k)return {x:null};
@@ -1206,7 +1314,7 @@ const SCAN={
     if(!P){UI.toast('Chưa chọn đoàn khám. Vào thẻ 🚌 Đoàn khám để chọn hoặc tạo.');return;}
     if(!need(mode))return;
     const r=forceId?{x:IDX.id.get(forceId)}:SCAN.find(raw);
-    const resEl=mode==='phat'?$('resPhat'):$('resThu');
+    const resEl=(mode==='phat'||UI.tab==='phat')?$('resPhat'):$('resThu');
     const now=Date.now(), who=AUTH.cur?.u||'';
     if(!r.x){
       if(r.cands&&r.cands.length){
@@ -1235,6 +1343,10 @@ const SCAN={
         else{head='✔ THU HỒ SƠ THÀNH CÔNG';note='Thời gian hoàn thành khám: <b>'+fmtDur(durMin(x.phat,x.thu))+'</b> (giờ:phút)';}
         SCAN.log(mode,x,raw,cls,'Thu');
       }
+    }else if(mode==='thai'){
+      if(sexOf(x.gioiTinh)==='NAM'){cls='bad';head='✖ HỒ SƠ GIỚI TÍNH NAM – không đánh dấu có thai';note='Kiểm tra lại mã vừa quét.';SCAN.log(mode,x,raw,'bad','Có thai bị từ chối (Nam)');}
+      else if(x.thai){x.thai=null;x.thaiBy=null;head='↺ ĐÃ BỎ ĐÁNH DẤU CÓ THAI';cls='ok';SCAN.log(mode,x,raw,'ok','Bỏ có thai');}
+      else{x.thai=now;x.thaiBy=who;head='🤰 ĐÃ ĐÁNH DẤU CÓ THAI – KHÔNG CHỤP X-QUANG';cls='ok';note='Người này vẫn khám các mục khác, <b>không chụp X-quang</b>.';SCAN.log(mode,x,raw,'ok','Có thai');}
     }else{ // kk
       if(x.kk){x.kk=null;head='↺ ĐÃ BỎ ĐÁNH DẤU KHÔNG KHÁM';cls='ok';SCAN.log(mode,x,raw,'ok','Bỏ không khám');}
       else{x.kk=now;head='🚫 ĐÃ ĐÁNH DẤU KHÔNG KHÁM';cls=x.phat?'warn':'ok';note=x.phat?'Lưu ý: người này đã được phát hồ sơ lúc '+fmtTs(x.phat)+'.':'';SCAN.log(mode,x,raw,cls,'Không khám');}
@@ -1245,7 +1357,7 @@ const SCAN={
       ${note?`<div style="margin-top:4px">${note}</div>`:''}
       <div class="kv"><b>STT</b><span style="font-size:20px;font-weight:800">${esc(x.stt??'')}</span><b>Họ và tên</b><span style="font-weight:700">${esc(x.hoTen)}</span>
       <b>Năm sinh / GT</b><span>${esc(x.namSinh)} · ${esc(x.gioiTinh)}</span><b>Bộ phận</b><span>${esc(x.boPhan)}</span><b>Mã NV</b><span>${esc(x.maNV)}</span><b>Barcode</b><span>${esc(x.barcode)}</span>
-      <b>Giờ phát</b><span>${x.phat?fmtTs(x.phat):'—'}</span><b>Giờ thu</b><span>${x.thu?fmtTs(x.thu):'—'}</span><b>Trạng thái</b><span>${stPill(x)}</span></div>`;
+      <b>Giờ phát</b><span>${x.phat?fmtTs(x.phat):'—'}</span><b>Giờ thu</b><span>${x.thu?fmtTs(x.thu):'—'}</span>${x.dv&&x.dv.length?`<b>Dịch vụ BNN</b><span>${dvChips(x)}</span>`:''}<b>Trạng thái</b><span>${stPill(x)}</span><b>X-quang</b><span>${x.thai?'<b style="color:#9b2c74">🤰 CÓ THAI – KHÔNG CHỤP X-QUANG</b>':'Chụp bình thường'}${can('thai')&&sexOf(x.gioiTinh)!=='NAM'&&mode!=='thai'?` <button class="btn sm" style="margin-left:6px" onclick="SCAN.go('thai','','${x.id}')">${x.thai?'↺ Bỏ đánh dấu có thai':'🤰 Đánh dấu có thai'}</button>`:''}</span></div>`;
     UI.beep(cls==='ok',cls==='warn');
     if(mode==='phat'&&$('optPop').checked)SCAN.pop(x,popKind);
     SCAN.renderSide();
@@ -1262,11 +1374,11 @@ const SCAN={
   undo(mode){
     if(!P||!P.log)return;
     if(!need(mode))return;
-    const i=P.log.findIndex(l=>l.m===mode&&l.id&&!l.undone&&['Phát','Thu','Không khám','Bỏ không khám'].includes(l.a));
+    const i=P.log.findIndex(l=>l.m===mode&&l.id&&!l.undone&&['Phát','Thu','Không khám','Bỏ không khám','Có thai','Bỏ có thai'].includes(l.a));
     if(i<0)return UI.toast('Không có thao tác để hoàn tác');
     const l=P.log[i],x=IDX.id.get(l.id); if(!x)return;
     if(!confirm('Hoàn tác "'+l.a+'" của '+x.hoTen+' lúc '+fmtTs(l.t)+'?'))return;
-    if(l.a==='Phát'){x.phat=null;x.phatBy=null;} else if(l.a==='Thu'){x.thu=null;x.thuBy=null;} else if(l.a==='Không khám')x.kk=null; else x.kk=l.t;
+    if(l.a==='Phát'){x.phat=null;x.phatBy=null;} else if(l.a==='Thu'){x.thu=null;x.thuBy=null;} else if(l.a==='Không khám')x.kk=null; else if(l.a==='Có thai'){x.thai=null;x.thaiBy=null;} else if(l.a==='Bỏ có thai')x.thai=l.t; else x.kk=l.t;
     l.undone=true; P.log.unshift({t:Date.now(),m:mode,id:x.id,raw:'',c:'warn',a:'Hoàn tác '+l.a,u:AUTH.cur?.u||''});
     saveP(); UI.toast('Đã hoàn tác: '+l.a+' – '+x.hoTen); SCAN.renderSide();
     (mode==='phat'?$('resPhat'):$('resThu')).innerHTML='<span class="muted">Đã hoàn tác. Chờ quét…</span>';
@@ -1279,9 +1391,94 @@ const SCAN={
     $('miniThu').innerHTML=`<div><b>${s.dt}</b><span>Đã thu / ${s.dp} đã phát</span></div><div><b>${s.dk}</b><span>Đang khám (chưa thu)</span></div><div><b>${todayThu}</b><span>Thu hôm nay</span></div>`;
     const rows=(m)=>{const ls=(P.log||[]).filter(l=>m.includes(l.m)).slice(0,40);
       return ls.length?`<div class="tblwrap" style="max-height:60vh"><table class="t"><tr><th>Giờ</th><th>STT</th><th>Họ tên</th><th>Thao tác</th><th>Người quét</th></tr>${ls.map(l=>{const x=l.id?IDX.id.get(l.id):null;return `<tr style="${l.undone?'text-decoration:line-through;opacity:.55':''}"><td>${fmtTs(l.t).slice(6)}</td><td>${esc(x?x.stt:'')}</td><td>${x?esc(x.hoTen):'<i>'+esc(l.raw)+'</i>'}</td><td><span class="pill ${l.c==='ok'?'p-ok':l.c==='warn'?'p-warn':'p-bad'}">${esc(l.a)}</span></td><td class="muted">${esc(l.u)}</td></tr>`;}).join('')}</table></div>`:'<p class="muted">Chưa có.</p>';};
-    $('logPhat').innerHTML=rows(['phat']); $('logThu').innerHTML=rows(['thu','kk']);
+    $('logPhat').innerHTML=rows(['phat']); $('logThu').innerHTML=rows(['thu','kk','thai']);
     const o=(P.orphans||[]).slice(0,30);
-    $('orphTbl').innerHTML=o.length?`<table class="t"><tr><th>Giờ</th><th>Mã quét</th><th>Bàn</th></tr>${o.map(z=>`<tr><td>${fmtTs(z.t)}</td><td><b>${esc(z.raw)}</b></td><td>${z.mode==='phat'?'Phát':z.mode==='thu'?'Thu':'Không khám'}</td></tr>`).join('')}</table>`:'<p class="muted">Không có.</p>';
+    $('orphTbl').innerHTML=o.length?`<table class="t"><tr><th>Giờ</th><th>Mã quét</th><th>Bàn</th></tr>${o.map(z=>`<tr><td>${fmtTs(z.t)}</td><td><b>${esc(z.raw)}</b></td><td>${z.mode==='phat'?'Phát':z.mode==='thu'?'Thu':z.mode==='thai'?'Có thai':'Không khám'}</td></tr>`).join('')}</table>`:'<p class="muted">Không có.</p>';
+  }
+};
+
+/* =====================================================================
+   GỢI Ý TÌM KIẾM TRONG Ô QUÉT (phát / thu)
+   ===================================================================== */
+const SUGG={
+  st:{phat:{items:[],sel:0,keys:[],timer:null},thu:{items:[],sel:0,keys:[],timer:null}},
+  el(m){return {inp:$(m==='phat'?'inPhat':'inThu'),box:$(m==='phat'?'sgPhat':'sgThu')};},
+  mode(m){return m==='phat'?'phat':SCAN.thuMode;},
+  isScanner(m){const k=SUGG.st[m].keys;if(k.length<5)return false;return (k[k.length-1]-k[0])/(k.length-1)<35;},
+  search(raw){
+    if(!P)return [];
+    const q=fold(raw), c=normCode(raw); if(!q)return [];
+    const digits=/^\d+$/.test(c);
+    if(q.length<2&&!digits)return [];
+    const out=[];
+    for(const x of P.people){
+      const codes=[normCode(x.barcode),normCode(x.maNV),normCode(x.cccd)];
+      let r=0;
+      if(codes.includes(c)||String(x.stt)===raw.trim())r=1;
+      else if(codes.some(z=>z&&z.startsWith(c)))r=2;
+      else if(fold(x.hoTen).startsWith(q)||fold(x.hoTen).split(' ').some(w=>w.startsWith(q)&&q.length>=2))r=3;
+      else if(c.length>=2&&codes.some(z=>z&&z.includes(c)))r=4;
+      else if(fold(x.hoTen).includes(q)||fold(x.boPhan).includes(q))r=5;
+      if(r)out.push([r,x]);
+    }
+    out.sort((a,b)=>a[0]-b[0]||(+a[1].stt||1e9)-(+b[1].stt||1e9));
+    return out.map(z=>z[1]);
+  },
+  hl(v,raw){
+    const s=String(v??''); if(!raw||!s)return esc(s);
+    const f=[...s].map(ch=>fold(ch)||ch).join(''); if(f.length!==s.length)return esc(s);
+    let q=fold(raw), i=q?f.indexOf(q):-1, L=q.length;
+    if(i<0){const c=normCode(raw); if(c){i=f.indexOf(c);L=c.length;}}
+    if(i<0)return esc(s);
+    return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+L))+'</mark>'+esc(s.slice(i+L));
+  },
+  input(m){
+    const {inp}=SUGG.el(m), S=SUGG.st[m];
+    if(!inp.value)S.keys=[];
+    clearTimeout(S.timer); S.timer=setTimeout(()=>{if(SUGG.isScanner(m)&&inp.value.length>=6){SUGG.close(m);return;}SUGG.render(m);},110);
+  },
+  render(m){
+    const {inp,box}=SUGG.el(m), S=SUGG.st[m], raw=inp.value;
+    if(!raw.trim()||!P){SUGG.close(m);return;}
+    const all=SUGG.search(raw); S.items=all.slice(0,50); S.sel=0;
+    if(!all.length){box.innerHTML=`<div class="sge">Không tìm thấy “${esc(raw)}” trong đoàn ${esc(P.name)}.</div>`;box.classList.remove('hidden');return;}
+    const act=SUGG.mode(m)==='phat'?'phát':SUGG.mode(m)==='thu'?'thu':SUGG.mode(m)==='thai'?'đánh dấu có thai':'đánh dấu không khám';
+    box.innerHTML=`<div class="sgl"><table><tr><th>STT</th><th>Mã NV</th><th>Họ và tên</th><th>Bộ phận</th><th>NS</th><th>GT</th><th>Barcode</th><th>Trạng thái</th></tr>${S.items.map((x,i)=>`<tr class="it${i===0?' on':''}" data-i="${i}" onmousedown="event.preventDefault();SUGG.pick('${m}',${i})" onmousemove="SUGG.move('${m}',${i},true)">
+      <td><b>${SUGG.hl(x.stt,raw)}</b></td><td>${SUGG.hl(x.maNV,raw)}</td><td><b>${SUGG.hl(x.hoTen,raw)}</b></td><td>${esc(String(x.boPhan||'').slice(0,28))}</td><td>${esc(x.namSinh)}</td><td>${esc(x.gioiTinh)}</td><td>${SUGG.hl(x.barcode,raw)}</td>
+      <td>${stPill(x)}${x.phat?' <span class="muted" style="font-size:11.5px">'+fmtT(x.phat)+'</span>':''}</td></tr>`).join('')}</table></div>
+      <div class="sgf"><span>↑ ↓ chọn · <b>Enter</b> hoặc bấm chuột để ${act} · Esc đóng</span><span>${all.length>50?'50 / ':''}${all.length} kết quả</span></div>`;
+    box.classList.remove('hidden');
+  },
+  move(m,i,hover){
+    const {box}=SUGG.el(m),S=SUGG.st[m]; if(!S.items.length)return;
+    S.sel=Math.max(0,Math.min(S.items.length-1,i));
+    box.querySelectorAll('tr.it').forEach(tr=>tr.classList.toggle('on',+tr.dataset.i===S.sel));
+    if(!hover){const tr=box.querySelector('tr.on');tr&&tr.scrollIntoView({block:'nearest'});}
+  },
+  close(m){const {box}=SUGG.el(m);box.classList.add('hidden');box.innerHTML='';SUGG.st[m].items=[];},
+  open(m){return !SUGG.el(m).box.classList.contains('hidden')&&SUGG.st[m].items.length>0;},
+  pick(m,i){
+    const {inp}=SUGG.el(m),x=SUGG.st[m].items[i]; if(!x)return;
+    inp.value='';SUGG.st[m].keys=[];SUGG.close(m);SCAN.go(SUGG.mode(m),'',x.id);inp.focus();
+  },
+  key(e,m){
+    const {inp}=SUGG.el(m),S=SUGG.st[m];
+    if(e.key.length===1)S.keys.push(performance.now());
+    if(e.key==='ArrowDown'&&SUGG.open(m)){e.preventDefault();SUGG.move(m,S.sel+1);return;}
+    if(e.key==='ArrowUp'&&SUGG.open(m)){e.preventDefault();SUGG.move(m,S.sel-1);return;}
+    if(e.key==='Escape'){SUGG.close(m);return;}
+    if(e.key!=='Enter')return;
+    e.preventDefault(); clearTimeout(S.timer);
+    const raw=inp.value; if(!raw.trim())return;
+    const scanner=SUGG.isScanner(m);
+    // 1) mã khớp chính xác (quét mã vạch) → xử lý ngay
+    if(P&&SCAN.find(raw).x){inp.value='';S.keys=[];SUGG.close(m);SCAN.go(SUGG.mode(m),raw);return;}
+    // 2) gõ tay: chọn dòng gợi ý đang sáng (nếu danh sách chưa hiện thì tìm ngay)
+    if(!scanner){
+      if(!SUGG.open(m))SUGG.render(m);
+      if(SUGG.open(m)){SUGG.pick(m,S.sel);return;}
+    }
+    inp.value='';S.keys=[];SUGG.close(m);SCAN.go(SUGG.mode(m),raw);
   }
 };
 
@@ -1291,22 +1488,25 @@ const SCAN={
 const COLS=[['stt','STT'],['maNV','Mã NV'],['hoTen','Họ và tên'],['boPhan','Bộ phận'],['cty','CTY'],['namSinh','Năm sinh'],['gioiTinh','Giới tính'],['barcode','Barcode'],['cccd','CCCD']];
 const LIST={
   page:0,size:100,cur:[],
-  go(f){UI.show('list');$('fSt').value=f;$('fQ').value='';LIST.page=0;LIST.render();},
+  go(f,dv){UI.show('list');$('fSt').value=f;$('fQ').value='';$('fDv').value=dv||'';LIST.page=0;LIST.render();},
   filters(){
     const bps=[...new Set((P?.people||[]).map(x=>x.boPhan||''))].filter(Boolean).sort();
     UI.fillSel($('fBp'),bps.map(b=>[b,b]),'Tất cả bộ phận');
     const days=[...new Set((P?.people||[]).flatMap(x=>[x.phat,x.thu].filter(Boolean).map(dayKey)))].sort();
     UI.fillSel($('fDay'),days.map(d=>[d,'Ngày '+dayLab(d)]),'Mọi ngày');
+    const dv=dvList(), nAny=(P?.people||[]).filter(x=>x.dv&&x.dv.length).length;
+    UI.fillSel($('fDv'),(dv.length?[['*','🩺 Có khám BNN (bất kỳ) – '+nAny]]:[]).concat(dv.map(([d,n])=>[d,'🩺 '+d+' – '+n])),dv.length?'Tất cả dịch vụ':'(chưa có dịch vụ BNN)');
   },
   data(){
     if(!P)return [];
-    const q=fold($('fQ').value), f=$('fSt').value, sx=$('fSex').value, bp=$('fBp').value, dy=$('fDay').value;
+    const q=fold($('fQ').value), f=$('fSt').value, sx=$('fSex').value, bp=$('fBp').value, dy=$('fDay').value, dvf=$('fDv').value;
     return P.people.filter(x=>{
       if(!matchSt(x,f))return false;
       if(sx&&sexOf(x.gioiTinh)!==sx)return false;
+      if(dvf&&!dvHas(x,dvf))return false;
       if(bp&&x.boPhan!==bp)return false;
       if(dy&&!((x.phat&&dayKey(x.phat)===dy)||(x.thu&&dayKey(x.thu)===dy)))return false;
-      if(q){const h=fold([x.hoTen,x.maNV,x.barcode,x.cccd,x.boPhan,x.stt].join(' '));if(!h.includes(q)&&!normCode(x.barcode).includes(normCode(q)))return false;}
+      if(q){const h=fold([x.hoTen,x.maNV,x.barcode,x.cccd,x.boPhan,x.stt,(x.dv||[]).join(' ')].join(' '));if(!h.includes(q)&&!normCode(x.barcode).includes(normCode(q)))return false;}
       return true;
     }).sort((a,b)=>(+a.stt||1e9)-(+b.stt||1e9));
   },
@@ -1317,7 +1517,7 @@ const LIST={
     const ad=can('edit');
     $('listInfo').textContent=`${d.length.toLocaleString('vi-VN')} / ${(P?.people.length||0).toLocaleString('vi-VN')} người`;
     $('listTbl').innerHTML=`<tr><th class="num">STT</th><th>Mã NV</th><th>Họ và tên</th><th>Bộ phận</th><th>CTY</th><th>Năm sinh</th><th>GT</th><th>Barcode</th><th>Giờ phát</th><th>Giờ thu</th><th>TG khám</th><th>Trạng thái</th><th></th></tr>`+
-      sl.map(x=>`<tr><td class="num"><b>${esc(x.stt)}</b></td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b>${x.added?' <span class="pill p-info">bổ sung</span>':''}</td><td>${esc(x.boPhan)}</td><td title="${esc(x.cty)}">${esc(String(x.cty||'').slice(0,26))}</td><td>${esc(x.namSinh)}</td><td>${esc(x.gioiTinh)}</td><td>${esc(x.barcode)}</td>
+      sl.map(x=>`<tr><td class="num"><b>${esc(x.stt)}</b></td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b>${x.added?' <span class="pill p-info">bổ sung</span>':''}${dvChips(x)}</td><td>${esc(x.boPhan)}</td><td title="${esc(x.cty)}">${esc(String(x.cty||'').slice(0,26))}</td><td>${esc(x.namSinh)}</td><td>${esc(x.gioiTinh)}</td><td>${esc(x.barcode)}</td>
       <td>${x.phat?fmtTs(x.phat):''}</td><td>${x.thu?fmtTs(x.thu):''}</td><td>${x.phat&&x.thu&&stOf(x)==='dt'?fmtDur(durMin(x.phat,x.thu)):''}</td><td>${stPill(x)}</td>
       <td><button class="btn sm" onclick="LIST.edit('${x.id}')">${ad?'Sửa':'Xem'}</button></td></tr>`).join('');
     $('listPager').innerHTML=pages>1?`<button class="btn sm" ${LIST.page?'':'disabled'} onclick="LIST.page--;LIST.render()">‹ Trước</button> Trang ${LIST.page+1}/${pages} <button class="btn sm" ${LIST.page<pages-1?'':'disabled'} onclick="LIST.page++;LIST.render()">Sau ›</button>`:'';
@@ -1330,6 +1530,8 @@ const LIST={
       <label class="f">Giờ phát<input type="datetime-local" id="e_phat" value="${dt(x.phat)}" ${ro}></label>
       <label class="f">Giờ thu<input type="datetime-local" id="e_thu" value="${dt(x.thu)}" ${ro}></label>
       <label class="f">Không khám<select id="e_kk" ${ro}><option value="">Không</option><option value="1" ${x.kk?'selected':''}>Có</option></select></label>
+      <label class="f">Có thai – không chụp XQ<select id="e_thai" ${ro}><option value="">Không</option><option value="1" ${x.thai?'selected':''}>Có</option></select></label>
+      <label class="f" style="grid-column:1/4">Dịch vụ khám BNN / CLS (cách nhau dấu phẩy)<input type="text" id="e_dv" value="${esc((x.dv||[]).join(', '))}" ${ro} list="dlDV"></label>
       <label class="f" style="grid-column:1/4">Ghi chú<input type="text" id="e_note" value="${esc(x.note||'')}" ${ro}></label></div>
       <div class="muted" style="margin-top:8px;font-size:12.5px">Người phát: ${esc(x.phatBy||'—')} · Người thu: ${esc(x.thuBy||'—')}${x.dc?' · Địa chỉ: '+esc(x.dc):''}</div>
       <div class="row" style="justify-content:space-between;margin-top:14px">
@@ -1338,12 +1540,12 @@ const LIST={
   },
   saveEdit(id){
     const x=IDX.id.get(id); COLS.forEach(([k])=>x[k]=$('e_'+k).value.trim());
-    const pv=v=>v?new Date(v).getTime():null; x.phat=pv($('e_phat').value); x.thu=pv($('e_thu').value); x.kk=$('e_kk').value?(x.kk||Date.now()):null; x.note=$('e_note').value.trim();
+    const pv=v=>v?new Date(v).getTime():null; x.phat=pv($('e_phat').value); x.thu=pv($('e_thu').value); x.kk=$('e_kk').value?(x.kk||Date.now()):null; x.thai=$('e_thai').value?(x.thai||Date.now()):null; if(!x.thai)x.thaiBy=null; else x.thaiBy=x.thaiBy||AUTH.cur?.u||''; x.note=$('e_note').value.trim(); x.dv=dvSplit($('e_dv').value);
     SCAN.log('edit',x,'','warn','Sửa thông tin'); saveP(); buildIndex(); UI.closeModal(); LIST.render(); UI.toast('Đã lưu');
   },
   del(id){if(!need('edit'))return;if(!confirm('Xóa người này khỏi danh sách?'))return;P.people=P.people.filter(x=>x.id!==id);saveP();buildIndex();UI.closeModal();LIST.render();},
-  exportCur(){if(!need('export'))return;REP.toExcel(LIST.cur,'DanhSach_'+($('fSt').selectedOptions[0].text),true);},
-  printCur(){if(!need('export'))return;REP.printRows(LIST.cur,'DANH SÁCH HỒ SƠ – '+$('fSt').selectedOptions[0].text.toUpperCase(),'');}
+  exportCur(){if(!need('export'))return;const dv=$('fDv').value;REP.toExcel(LIST.cur,'DanhSach_'+($('fSt').selectedOptions[0].text)+(dv?'_'+(dv==='*'?'BNN':dv):''),true);},
+  printCur(){if(!need('export'))return;const dv=$('fDv').value;REP.printRows(LIST.cur,'DANH SÁCH HỒ SƠ – '+$('fSt').selectedOptions[0].text.toUpperCase(),dv?'Dịch vụ: '+(dv==='*'?'Khám BNN (bất kỳ)':dv):'');}
 };
 
 /* =====================================================================
@@ -1368,7 +1570,7 @@ const ADD={
     else{$('aMsg').innerHTML='<span class="pill p-ok">Đã đọc QR CCCD</span>';UI.beep(true);}
     $('aMaNV').focus();
   },
-  clear(){['aCCCD','aMaNV','aTen','aNS','aBP','aBC','aSTT','aDC','aNC'].forEach(i=>$(i).value='');$('aGT').value='';$('aMsg').innerHTML='';$('aQR').focus();},
+  clear(){['aCCCD','aMaNV','aTen','aNS','aBP','aBC','aSTT','aDC','aNC','aDV'].forEach(i=>$(i).value='');$('aGT').value='';$('aMsg').innerHTML='';$('aQR').focus();},
   save(){
     if(!P){UI.toast('Chưa chọn đoàn khám – vào thẻ 🚌 Đoàn khám để chọn hoặc tạo.');return;}
     if(!need('add'))return;
@@ -1379,7 +1581,7 @@ const ADD={
     let bc=$('aBC').value.trim(); if(!bc){bc='BS'+dayKey(Date.now()).replace(/-/g,'').slice(2)+pad(P.people.filter(x=>x.added).length+1,3);}
     if(IDX.bc.get(normCode(bc))){$('aMsg').innerHTML='<span class="pill p-bad">Barcode đã tồn tại</span>';return;}
     const ns2=/^\d{2}\/\d{2}\/\d{4}$/.test(ns)?ns:ns;
-    const x={id:newId(),stt:+stt||stt,maNV:$('aMaNV').value.trim(),hoTen:ten,boPhan:$('aBP').value.trim(),cty:$('aCTY').value.trim(),namSinh:ns2,gioiTinh:gt,barcode:bc,cccd:cc,dc:$('aDC').value.trim(),ngayCap:$('aNC').value.trim(),added:Date.now(),addedBy:AUTH.cur?.u||'',phat:null,thu:null,kk:null};
+    const x={id:newId(),stt:+stt||stt,maNV:$('aMaNV').value.trim(),hoTen:ten,boPhan:$('aBP').value.trim(),cty:$('aCTY').value.trim(),namSinh:ns2,gioiTinh:gt,barcode:bc,cccd:cc,dc:$('aDC').value.trim(),ngayCap:$('aNC').value.trim(),dv:dvSplit($('aDV').value),added:Date.now(),addedBy:AUTH.cur?.u||'',phat:null,thu:null,kk:null};
     if($('aPhat').value==='1'&&can('phat')){x.phat=Date.now();x.phatBy=AUTH.cur?.u||'';}
     P.people.push(x); SCAN.log('add',x,cc,'ok','Bổ sung'+(x.phat?' + phát':'')); saveP(); buildIndex();
     if(x.phat){const keep=$('optPop').checked;$('optPop').checked=true;SCAN.pop(x,'phat');$('optPop').checked=keep;}
@@ -1390,14 +1592,38 @@ const ADD={
 /* =====================================================================
    NHẬP EXCEL
    ===================================================================== */
+/* ---------------- DỊCH VỤ KHÁM BỆNH NGHỀ NGHIỆP / CLS BỔ SUNG ---------------- */
+const DV_CAT=[[/CNHH|CHUC NANG HO HAP|HO HAP|SPIRO|PHE DUNG/,'Đo CNHH'],[/THINH LUC|DO THINH|AUDIO|THINH GIAC/,'Thính lực'],[/SAC GIAC|MU MAU|ISHIHARA/,'Sắc giác'],[/CO TAY/,'Chụp cổ tay'],[/CSTL|COT SONG THAT LUNG|THAT LUNG/,'Chụp CSTL'],[/HUYET DO|CONG THUC MAU|TE BAO MAU|^CTM$|TPTTBM/,'Huyết đồ'],[/DIEN TIM|ECG|^DTD$/,'Điện tim'],[/THI LUC/,'Thị lực'],[/NUOC TIEU|NIEU/,'Nước tiểu'],[/SIEU AM/,'Siêu âm'],[/BENH NGHE NGHIEP|^BNN$/,'Khám BNN']];
+const DV_ORDER=DV_CAT.map(c=>c[1]);
+function dvName(s){const f=fold(s);for(const [re,n] of DV_CAT)if(re.test(f))return n;return String(s).replace(/\s+/g,' ').trim();}
+function dvKnown(s){const f=fold(s);return DV_CAT.some(([re])=>re.test(f));}
+function dvTruthy(v){if(v==null||v===false)return false;if(typeof v==='number')return v!==0;const f=fold(v);return !!f&&!['0','KHONG','KO','K','NO','N','-','FALSE','X0'].includes(f);}
+function dvSplit(s){return [...new Set(String(s||'').split(/[,;+\/\n|]+/).map(t=>t.trim()).filter(Boolean).map(dvName))];}
+function dvSort(a,b){const i=DV_ORDER.indexOf(a),j=DV_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b,'vi');}
+function dvList(){const m=new Map();for(const x of P?.people||[])for(const d of x.dv||[])m.set(d,(m.get(d)||0)+1);return [...m.entries()].sort((a,b)=>dvSort(a[0],b[0]));}
+function dvChips(x){return x.dv&&x.dv.length?`<div class="dvc">${x.dv.map(d=>`<span>${esc(d)}</span>`).join('')}</div>`:'';}
+function dvHas(x,d){return d==='*'?!!(x.dv&&x.dv.length):!d||(x.dv||[]).includes(d);}
 const FIELDS=[['maNV','MÃ NV',/^(MA ?NV|MA NHAN VIEN|MSNV|MANV|EMP|EMPLOYEE|ID NV|MA SO NV)/],['stt','STT',/^(STT|SO TT|TT|NO\.?)$/],['hoTen','HỌ VÀ TÊN',/(HO VA TEN|HO TEN|HO & TEN|FULL ?NAME|^TEN$|^NAME$)/],['boPhan','BỘ PHẬN',/(BO PHAN|PHONG BAN|DEPARTMENT|DEPT|^PHONG$|^TO$|CONG DOAN|LINE)/],['cty','CTY',/^(CTY|CONG TY|DON VI|COMPANY|KHU VUC|CHI NHANH)/],['namSinh','NĂM SINH',/(NAM SINH|NGAY SINH|NGAY THANG NAM SINH|DOB|BIRTH|^TUOI$)/],['gioiTinh','GIỚI TÍNH',/(GIOI|GENDER|^SEX$|PHAI)/],['barcode','BARCODE',/^(BARCODE|MA VACH|SID|MA HO SO|MA HS|CODE)$/],['cccd','CCCD',/(CCCD|CMND|CAN CUOC|ID CARD)/]];
 const IMP=(function(){
   let WB=null; // {sheets:[{name,rows:[[...]]}]}
-  let sh=null,hdr=0,map={};
+  let sh=null,hdr=0,map={},dvCols=new Set(),dvText=-1;
   function excelDate(n){const d=new Date(Math.round((n-25569)*86400000));return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear();}
   function cell(v){if(v==null)return'';if(v instanceof Date)return pad(v.getDate())+'/'+pad(v.getMonth()+1)+'/'+v.getFullYear();return String(v).trim();}
   function detectHeader(rows){let best=0,bi=0;for(let i=0;i<Math.min(rows.length,40);i++){let sc=0;const used=new Set();(rows[i]||[]).forEach(c=>{const f=fold(c);if(!f)return;FIELDS.forEach(([k,,re])=>{if(!used.has(k)&&re.test(f)){sc++;used.add(k);}});});if(sc>best){best=sc;bi=i;}}return bi;}
   function autoMap(){map={};const h=(sh.rows[hdr]||[]).map(fold);FIELDS.forEach(([k,,re])=>{const i=h.findIndex((c,j)=>c&&re.test(c)&&!Object.values(map).includes(j));map[k]=i;});}
+  function autoDv(){
+    dvCols=new Set(); dvText=-1; const h=sh.rows[hdr]||[], body=bodyRows(), used=new Set(Object.values(map).filter(i=>i>=0));
+    h.forEach((c,i)=>{ if(used.has(i))return; const f=fold(c); if(!f)return;
+      if(dvText<0&&/DICH VU|GOI KHAM|CHI DINH|NOI DUNG KHAM|DANH MUC KHAM/.test(f)){dvText=i;return;}
+      if(dvKnown(c)&&body.some(r=>dvTruthy(r[i])))dvCols.add(i); });
+  }
+  function dvOf(r){
+    const h=sh.rows[hdr]||[], out=[];
+    dvCols.forEach(i=>{if(dvTruthy(r[i]))out.push(dvName(cell(h[i])));});
+    if(dvText>=0)out.push(...dvSplit(cell(r[dvText])));
+    out.push(...dvSplit($('impDvAll')?$('impDvAll').value:''));
+    return [...new Set(out)].sort(dvSort);
+  }
   function bodyRows(){return sh.rows.slice(hdr+1).filter(r=>r&&r.some(c=>cell(c)!==''));}
   function toPerson(r){
     const g=k=>map[k]>=0?r[map[k]]:'';
@@ -1405,7 +1631,7 @@ const IMP=(function(){
     let stt=g('stt'); stt=typeof stt==='number'?stt:cell(stt);
     let bc=g('barcode'); bc=typeof bc==='number'?String(bc):cell(bc);
     let nv=g('maNV'); nv=typeof nv==='number'?String(nv):cell(nv);
-    return {id:newId(),stt,maNV:nv,hoTen:cell(g('hoTen')),boPhan:cell(g('boPhan')),cty:cell(g('cty')),namSinh:ns,gioiTinh:cell(g('gioiTinh')),barcode:bc,cccd:cell(g('cccd')),phat:null,thu:null,kk:null};
+    return {id:newId(),stt,maNV:nv,hoTen:cell(g('hoTen')),boPhan:cell(g('boPhan')),cty:cell(g('cty')),namSinh:ns,gioiTinh:cell(g('gioiTinh')),barcode:bc,cccd:cell(g('cccd')),dv:dvOf(r),phat:null,thu:null,kk:null};
   }
   function render(){
     $('impMap').classList.remove('hidden');
@@ -1414,17 +1640,26 @@ const IMP=(function(){
     const h=sh.rows[hdr]||[]; const opts='<option value="-1">— không có —</option>'+h.map((c,i)=>`<option value="${i}">${colName(i)}: ${esc(cell(c)||'(trống)')}</option>`).join('');
     $('impCols').innerHTML=FIELDS.map(([k,l])=>`<label class="f">${l}<select data-k="${k}" onchange="IMP.setMap('${k}',+this.value)">${opts}</select></label>`).join('');
     FIELDS.forEach(([k])=>{document.querySelector(`#impCols select[data-k="${k}"]`).value=map[k]??-1;});
-    const body=bodyRows(); const ppl=body.map(toPerson).filter(p=>p.hoTen);
+    const keepAll=$('impDvAll')?$('impDvAll').value:'';
+    const used=new Set(Object.values(map).filter(i=>i>=0)), bodyR=bodyRows();
+    const cand=h.map((c,i)=>[i,cell(c)]).filter(([i,c])=>c&&!used.has(i));
+    $('impDv').innerHTML=`<div style="font-weight:700;color:var(--brand);margin-bottom:6px">🩺 Dịch vụ khám bệnh nghề nghiệp / CLS bổ sung</div>
+      <div class="muted" style="font-size:12.5px;margin-bottom:6px">Tích các cột đánh dấu dịch vụ (ô có <b>X</b>, 1, ✓… = có khám). Đã tự nhận: Đo CNHH, Thính lực, Sắc giác, Chụp cổ tay, CSTL, Huyết đồ, Điện tim…</div>
+      <div class="dvsel grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px">${cand.map(([i,c])=>{const n=bodyR.filter(r=>dvTruthy(r[i])).length;return `<label class="${dvCols.has(i)?'on':''}"><input type="checkbox" ${dvCols.has(i)?'checked':''} onchange="IMP.toggleDv(${i},this.checked)"> <span><b>${colName(i)}</b>: ${esc(c)}${dvKnown(c)&&dvName(c)!==c?' <span class="muted">→ '+esc(dvName(c))+'</span>':''} <span class="muted">(${n})</span></span></label>`;}).join('')||'<span class="muted">Không còn cột nào khác.</span>'}</div>
+      <div class="row" style="margin-top:8px"><label class="f">Cột ghi danh sách dịch vụ dạng chữ (VD: “CNHH, Thính lực”)<select onchange="IMP.setDvText(+this.value)"><option value="-1">— không có —</option>${cand.map(([i,c])=>`<option value="${i}" ${dvText===i?'selected':''}>${colName(i)}: ${esc(c)}</option>`).join('')}</select></label>
+        <label class="f">Dịch vụ áp dụng cho TẤT CẢ người trong file<input type="text" id="impDvAll" list="dlDV" placeholder="VD: Thính lực (file DS riêng 1 dịch vụ)" value="${esc(keepAll)}" onchange="IMP.rerender()" style="width:300px"></label></div>`;
+    const body=bodyR; const ppl=body.map(toPerson).filter(p=>p.hoTen);
     const nam=ppl.filter(p=>sexOf(p.gioiTinh)==='NAM').length,nu=ppl.filter(p=>sexOf(p.gioiTinh)==='NỮ').length;
     const noBC=ppl.filter(p=>!p.barcode).length, dupBC=ppl.length-new Set(ppl.filter(p=>p.barcode).map(p=>normCode(p.barcode))).size-noBC;
-    $('impInfo').innerHTML=`<b>${ppl.length}</b> người hợp lệ (Nam ${nam} · Nữ ${nu}).`+(map.hoTen<0?' <span class="pill p-bad">Chưa chọn cột HỌ VÀ TÊN</span>':'')+(noBC?` <span class="pill p-warn">${noBC} người không có barcode</span>`:'')+(dupBC>0?` <span class="pill p-warn">${dupBC} barcode trùng</span>`:'');
-    $('impPrev').innerHTML='<tr>'+FIELDS.map(f=>`<th>${f[1]}</th>`).join('')+'</tr>'+ppl.slice(0,30).map(p=>'<tr>'+FIELDS.map(([k])=>`<td>${esc(p[k])}</td>`).join('')+'</tr>').join('');
+    const dvc=new Map();ppl.forEach(p=>p.dv.forEach(d=>dvc.set(d,(dvc.get(d)||0)+1)));
+    $('impInfo').innerHTML=`<b>${ppl.length}</b> người hợp lệ (Nam ${nam} · Nữ ${nu}).`+(dvc.size?' 🩺 '+[...dvc.entries()].sort((a,b)=>dvSort(a[0],b[0])).map(([d,n])=>`<span class="pill p-ok">${esc(d)}: ${n}</span>`).join(' '):'')+(map.hoTen<0?' <span class="pill p-bad">Chưa chọn cột HỌ VÀ TÊN</span>':'')+(noBC?` <span class="pill p-warn">${noBC} người không có barcode</span>`:'')+(dupBC>0?` <span class="pill p-warn">${dupBC} barcode trùng</span>`:'');
+    $('impPrev').innerHTML='<tr>'+FIELDS.map(f=>`<th>${f[1]}</th>`).join('')+'<th>DỊCH VỤ BNN</th></tr>'+ppl.slice(0,30).map(p=>'<tr>'+FIELDS.map(([k])=>`<td>${esc(p[k])}</td>`).join('')+`<td>${esc(p.dv.join(', '))}</td></tr>`).join('');
     if(!$('impName').value){const ct=ppl.find(p=>p.cty)?.cty||'';$('impName').value=(ct?ct+' – ':'')+'KSK '+fmtD(Date.now());}
   }
   function setWB(wb){
     WB=wb; let bestS=wb.sheets.find(s=>fold(s.name)==='DATA'&&s.rows.length>1);
     if(!bestS){let bs=-1;for(const s of wb.sheets){const i=detectHeader(s.rows);const sc=(s.rows[i]||[]).filter(c=>FIELDS.some(([, ,re])=>re.test(fold(c)))).length*10000+Math.min(s.rows.length,9999);if(sc>bs){bs=sc;bestS=s;}}}
-    sh=bestS; hdr=detectHeader(sh.rows); autoMap(); $('impName').value=''; render();
+    sh=bestS; hdr=detectHeader(sh.rows); autoMap(); autoDv(); $('impName').value=''; if($('impDvAll'))$('impDvAll').value=''; render();
     $('impMap').scrollIntoView({behavior:'smooth'});
   }
   async function readFile(f){
@@ -1448,20 +1683,36 @@ const IMP=(function(){
     async file(f){if(!f)return;if(!need('import'))return;
       try{setWB(await readFile(f));$('impLibMsg').textContent='Đã đọc: '+f.name;}catch(e){$('impLibMsg').innerHTML='<span class="pill p-bad">'+esc(e.message)+'</span>';}},
     paste(){const t=$('pasteIn').value;if(!t.trim())return;setWB({sheets:[{name:'Dữ liệu dán',rows:parseDelim(t)}]});},
-    pickSheet(i){sh=WB.sheets[+i];hdr=detectHeader(sh.rows);autoMap();render();},
-    setHeader(n){hdr=Math.max(0,n-1);autoMap();render();},
-    setMap(k,i){map[k]=i;render();},
+    pickSheet(i){sh=WB.sheets[+i];hdr=detectHeader(sh.rows);autoMap();autoDv();render();},
+    setHeader(n){hdr=Math.max(0,n-1);autoMap();autoDv();render();},
+    toggleDv(i,on){if(on)dvCols.add(i);else dvCols.delete(i);render();},
+    setDvText(i){dvText=i;render();},
+    rerender(){render();},
+    setMap(k,i){map[k]=i;dvCols.delete(i);if(dvText===i)dvText=-1;render();},
     reset(){WB=null;$('impMap').classList.add('hidden');},
     commit(){
       if(map.hoTen<0)return UI.toast('Chưa chọn cột HỌ VÀ TÊN');
       const ppl=bodyRows().map(toPerson).filter(p=>p.hoTen&&fold(p.hoTen)!=='HO VA TEN');
       if(!ppl.length)return UI.toast('Không có dòng dữ liệu');
       const mode=$('impMode').value, nm=$('impName').value.trim()||('Đoàn khám '+fmtD(Date.now()));
+      if(mode==='dv'){
+        if(!P)return UI.toast('Chưa chọn đoàn khám');
+        const by=new Map();P.people.forEach(x=>{if(x.barcode)by.set('b'+normCode(x.barcode),x);if(x.maNV)by.set('n'+normCode(x.maNV),x);by.set('h'+fold(x.hoTen)+'|'+String(x.namSinh).slice(-4),x);});
+        let ok=0,none=[],noDv=0;
+        ppl.forEach(p=>{const x=(p.barcode&&by.get('b'+normCode(p.barcode)))||(p.maNV&&by.get('n'+normCode(p.maNV)))||by.get('h'+fold(p.hoTen)+'|'+String(p.namSinh).slice(-4));
+          if(!x){none.push(p);return;} if(!p.dv.length){noDv++;return;} x.dv=[...new Set((x.dv||[]).concat(p.dv))].sort(dvSort); ok++;});
+        if(!ok&&!none.length)return UI.toast('Chưa có dịch vụ nào – hãy tích cột dịch vụ hoặc nhập “Dịch vụ áp dụng cho tất cả”');
+        saveP(); buildIndex(); IMP.reset(); SYNC.schedule(300);
+        UI.modal(`<h3>🩺 Cập nhật dịch vụ khám BNN</h3><p>Đã gán dịch vụ cho <b>${ok}</b> người trong đoàn “${esc(P.name)}”.${noDv?` ${noDv} dòng không có dịch vụ nào.`:''}</p>
+          ${none.length?`<p style="color:var(--bad)"><b>${none.length}</b> dòng không tìm thấy trong đoàn (khớp theo barcode / mã NV / họ tên + năm sinh):</p><div class="tblwrap" style="max-height:240px"><table class="t"><tr><th>STT</th><th>Mã NV</th><th>Họ tên</th><th>NS</th><th>Barcode</th><th>Dịch vụ</th></tr>${none.map(p=>`<tr><td>${esc(p.stt)}</td><td>${esc(p.maNV)}</td><td>${esc(p.hoTen)}</td><td>${esc(p.namSinh)}</td><td>${esc(p.barcode)}</td><td>${esc(p.dv.join(', '))}</td></tr>`).join('')}</table></div>`:''}
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" onclick="UI.closeModal();UI.show('dash')">Xem tổng hợp</button></div>`);
+        return;
+      }
       if(mode==='new'||!P){newProject(nm,{cty:(ppl.find(p=>p.cty)||{}).cty||'',tuNgay:dayKey(Date.now()),trangThai:'dang',members:[]},ppl);}
       else if(mode==='append'){const have=new Set(P.people.map(x=>normCode(x.barcode)||('#'+normCode(x.maNV))));let add=0;ppl.forEach(p=>{const k=normCode(p.barcode)||('#'+normCode(p.maNV));if(!have.has(k)){P.people.push(p);add++;}});UI.toast('Bổ sung '+add+' người mới');}
       else{ if(!confirm('Thay toàn bộ danh sách của đoàn “'+P.name+'”? Dữ liệu quét sẽ được giữ cho những người khớp barcode / mã NV.'))return;
         const old=new Map();P.people.forEach(x=>{if(x.barcode)old.set('b'+normCode(x.barcode),x);if(x.maNV)old.set('n'+normCode(x.maNV),x);});
-        ppl.forEach(p=>{const o=(p.barcode&&old.get('b'+normCode(p.barcode)))||(p.maNV&&old.get('n'+normCode(p.maNV)));if(o){p.id=o.id;p.ts=o.ts;p.phat=o.phat;p.thu=o.thu;p.kk=o.kk;p.phatBy=o.phatBy;p.thuBy=o.thuBy;}});
+        ppl.forEach(p=>{const o=(p.barcode&&old.get('b'+normCode(p.barcode)))||(p.maNV&&old.get('n'+normCode(p.maNV)));if(o){p.id=o.id;p.ts=o.ts;p.phat=o.phat;p.thu=o.thu;p.kk=o.kk;p.phatBy=o.phatBy;p.thuBy=o.thuBy;p.thai=o.thai;p.thaiBy=o.thaiBy;if(!p.dv.length&&o.dv)p.dv=o.dv;}});
         P.people=ppl.concat(P.people.filter(x=>x.added));}
       saveP(); store('cur',P.id); buildIndex(); IMP.reset(); APP.renderProjSel(); SYNC.schedule(300); UI.toast('Đã nhập '+ppl.length+' người vào “'+P.name+'”'); UI.show('dash');
     }
@@ -1532,48 +1783,74 @@ function download(blob,name){const a=document.createElement('a');a.href=URL.crea
 /* =====================================================================
    BÁO CÁO – IN – XUẤT
    ===================================================================== */
-const RT={dp:'DANH SÁCH HỒ SƠ ĐÃ PHÁT',cp:'DANH SÁCH HỒ SƠ CHƯA PHÁT',dt:'DANH SÁCH HỒ SƠ ĐÃ THU VỀ',dk:'DANH SÁCH HỒ SƠ ĐÃ PHÁT – CHƯA THU VỀ',tcp:'DANH SÁCH HỒ SƠ ĐÃ THU NHƯNG CHƯA PHÁT',qh:'DANH SÁCH HỒ SƠ QUÁ HẠN (THU KHÁC NGÀY PHÁT)',kk:'DANH SÁCH NGƯỜI KHÔNG KHÁM',all:'DANH SÁCH TỔNG HỢP HỒ SƠ KHÁM SỨC KHỎE'};
+const RT={dp:'DANH SÁCH HỒ SƠ ĐÃ PHÁT',cp:'DANH SÁCH HỒ SƠ CHƯA PHÁT',dt:'DANH SÁCH HỒ SƠ ĐÃ THU VỀ',dk:'DANH SÁCH HỒ SƠ ĐÃ PHÁT – CHƯA THU VỀ',tcp:'DANH SÁCH HỒ SƠ ĐÃ THU NHƯNG CHƯA PHÁT',qh:'DANH SÁCH HỒ SƠ QUÁ HẠN (THU KHÁC NGÀY PHÁT)',kk:'DANH SÁCH NGƯỜI KHÔNG KHÁM',ct:'DANH SÁCH HỒ SƠ CHƯA THU VỀ',thai:'DANH SÁCH CÓ THAI – KHÔNG CHỤP X-QUANG',all:'DANH SÁCH TỔNG HỢP HỒ SƠ KHÁM SỨC KHỎE'};
 const REP={
   render(){
     const days=[...new Set((P?.people||[]).flatMap(x=>[x.phat,x.thu].filter(Boolean).map(dayKey)))].sort();
     UI.fillSel($('rDay'),days.map(d=>[d,dayLab(d)]),'Tất cả');
     UI.fillSel($('rBp'),[...new Set((P?.people||[]).map(x=>x.boPhan).filter(Boolean))].sort().map(b=>[b,b]),'Tất cả');
+    const dvl=dvList(); UI.fillSel($('rDv'),(dvl.length?[['*','Có khám BNN (bất kỳ)']]:[]).concat(dvl.map(([d,n])=>[d,d+' ('+n+')'])),'Tất cả (không lọc)');
     const ls=(P?.log||[]).slice(0,500);
     $('logAll').innerHTML=`<table class="t"><tr><th>Thời gian</th><th>Thao tác</th><th>STT</th><th>Họ tên</th><th>Mã quét</th><th>Người thực hiện</th></tr>${ls.map(l=>{const x=l.id?IDX.id.get(l.id):null;return `<tr><td>${fmtTs(l.t)}</td><td><span class="pill ${l.c==='ok'?'p-ok':l.c==='warn'?'p-warn':'p-bad'}">${esc(l.a)}</span></td><td>${esc(x?.stt??'')}</td><td>${esc(x?.hoTen??'')}</td><td>${esc(l.raw)}</td><td>${esc(l.u)}</td></tr>`;}).join('')}</table>`;
   },
   sel(){
-    const t=$('rType').value,dy=$('rDay').value,bp=$('rBp').value,so=$('rSort').value;
-    let r=(P?.people||[]).filter(x=>matchSt(x,t)&&(!bp||x.boPhan===bp));
+    const t=$('rType').value,dy=$('rDay').value,bp=$('rBp').value,so=$('rSort').value,dv=$('rDv').value;
+    let r=(P?.people||[]).filter(x=>matchSt(x,t)&&(!bp||x.boPhan===bp)&&dvHas(x,dv));
     if(dy)r=r.filter(x=>{const ref=(t==='dt'||t==='tcp'||t==='qh')?x.thu:(t==='cp'?null:x.phat);return ref?dayKey(ref)===dy:(t==='cp');});
     const sn=a=>+a.stt||1e9;
     r.sort(so==='bp'?(a,b)=>String(a.boPhan).localeCompare(b.boPhan,'vi')||sn(a)-sn(b):so==='time'?(a,b)=>((a.thu||a.phat||0)-(b.thu||b.phat||0)):so==='ten'?(a,b)=>tenSort(a.hoTen,b.hoTen):(a,b)=>sn(a)-sn(b));
-    return {rows:r,title:RT[t],sub:(dy?'Ngày '+dayLab(dy):'')+(bp?(dy?' – ':'')+'Bộ phận: '+bp:'')};
+    return {rows:r,title:RT[t]+(dv?' – '+(dv==='*'?'KHÁM BỆNH NGHỀ NGHIỆP':dv.toUpperCase()):''),sub:[dy?'Ngày '+dayLab(dy):'',bp?'Bộ phận: '+bp:''].filter(Boolean).join(' – ')};
   },
   rowsFor(list){
-    return [['TT','STT','Mã NV','Họ và tên','Năm sinh','Giới tính','Bộ phận','CTY','Barcode','Giờ phát','Giờ thu','TG khám','Trạng thái','Ghi chú']].concat(
-      list.map((x,i)=>[i+1,x.stt===''?'':(isNaN(+x.stt)?x.stt:+x.stt),x.maNV,x.hoTen,x.namSinh,x.gioiTinh,x.boPhan,x.cty,x.barcode,x.phat?fmtTs(x.phat):'',x.thu?fmtTs(x.thu):'',x.phat&&x.thu&&stOf(x)==='dt'?fmtDur(durMin(x.phat,x.thu)):'',ST_LABEL[stOf(x)][0],x.note||'']));
+    return [['TT','STT','Mã NV','Họ và tên','Năm sinh','Giới tính','Bộ phận','CTY','Barcode','Giờ phát','Giờ thu','TG khám','Trạng thái','Dịch vụ BNN','Có thai (không chụp XQ)','Ghi chú']].concat(
+      list.map((x,i)=>[i+1,x.stt===''?'':(isNaN(+x.stt)?x.stt:+x.stt),x.maNV,x.hoTen,x.namSinh,x.gioiTinh,x.boPhan,x.cty,x.barcode,x.phat?fmtTs(x.phat):'',x.thu?fmtTs(x.thu):'',x.phat&&x.thu&&stOf(x)==='dt'?fmtDur(durMin(x.phat,x.thu)):'',ST_LABEL[stOf(x)][0],(x.dv||[]).join(', '),x.thai?'X':'',x.note||'']));
   },
   toExcel(list,name,withTitle){XL.write([{name:'DanhSach',title:withTitle?name.replace(/^DanhSach_/,'DANH SÁCH – ').toUpperCase():null,rows:REP.rowsFor(list)}],name+'_'+dayKey(Date.now()));},
   excel(){if(!need('export'))return;const s=REP.sel();XL.write([{name:'DanhSach',title:s.title,sub:(s.sub?s.sub+' · ':'')+'Đoàn: '+P.name+' · Xuất lúc '+fmtTs(Date.now()),rows:REP.rowsFor(s.rows)}],s.title.replace(/DANH SÁCH /,'DS_').replace(/\s+/g,'_')+'_'+dayKey(Date.now()));},
   summaryExcel(){
     const s=stats(); const pp=P.people;
-    const sum=[['Chỉ tiêu','Số lượng'],['Tổng hồ sơ',s.tot],['Nam',s.nam],['Nữ',s.nu],['Đã phát',s.dp],['  – Nam đã phát',s.dpNam],['  – Nữ đã phát',s.dpNu],['Chưa phát',s.cp],['  – Nam chưa phát',s.cpNam],['  – Nữ chưa phát',s.cpNu],['Đã thu về',s.dt],['Đã phát – chưa thu',s.dk],['Thu nhưng chưa phát',s.tcp],['Quá hạn (thu khác ngày)',s.qh],['Không khám',s.kk],['TG khám trung bình (giờ:phút)',s.durN?fmtDur(Math.round(s.durSum/s.durN)):'']]
+    const sum=[['Chỉ tiêu','Số lượng'],['Tổng hồ sơ',s.tot],['Nam',s.nam],['Nữ',s.nu],['Đã phát',s.dp],['  – Nam đã phát',s.dpNam],['  – Nữ đã phát',s.dpNu],['Chưa phát',s.cp],['  – Nam chưa phát',s.cpNam],['  – Nữ chưa phát',s.cpNu],['Đã thu về',s.dt],['Đã phát – chưa thu',s.dk],['Thu nhưng chưa phát',s.tcp],['Quá hạn (thu khác ngày)',s.qh],['Không khám',s.kk],['Có thai – không chụp X-quang',s.thai],['TG khám trung bình (giờ:phút)',s.durN?fmtDur(Math.round(s.durSum/s.durN)):'']]
       .concat([[''],['Ngày','Số HS đã phát']]).concat(Object.keys(s.days).sort().map(d=>[dayLab(d),s.days[d]]));
     const bp=[['Bộ phận','Tổng','Đã phát','Đã thu','Không khám','Tỷ lệ thu']].concat(Object.keys(s.bp).sort().map(k=>{const v=s.bp[k];return [k,v.tot,v.dp,v.dt,v.kk,v.tot?Math.round(v.dt*1000/v.tot)/10+'%':''];}));
     const by=f=>REP.rowsFor(pp.filter(x=>matchSt(x,f)).sort((a,b)=>(+a.stt||1e9)-(+b.stt||1e9)));
     XL.write([{name:'TongHop',title:'BÁO CÁO TỔNG HỢP PHÁT – THU HỒ SƠ',sub:'Đoàn: '+P.name+' · Xuất lúc '+fmtTs(Date.now()),rows:sum,widths:[34,16]},
       {name:'TheoBoPhan',title:'TIẾN ĐỘ THEO BỘ PHẬN',rows:bp},{name:'DaPhat',title:RT.dp,rows:by('dp')},{name:'ChuaPhat',title:RT.cp,rows:by('cp')},
-      {name:'DaThu',title:RT.dt,rows:by('dt')},{name:'PhatChuaThu',title:RT.dk,rows:by('dk')},{name:'ThuChuaPhat',title:RT.tcp,rows:by('tcp')},{name:'QuaHan',title:RT.qh,rows:by('qh')},{name:'KhongKham',title:RT.kk,rows:by('kk')}],'BaoCao_QLHS_'+dayKey(Date.now()));
+      {name:'DaThu',title:RT.dt,rows:by('dt')},{name:'PhatChuaThu',title:RT.dk,rows:by('dk')},{name:'ThuChuaPhat',title:RT.tcp,rows:by('tcp')},{name:'QuaHan',title:RT.qh,rows:by('qh')},{name:'KhongKham',title:RT.kk,rows:by('kk')},{name:'CoThai_KhongXQ',title:RT.thai,rows:by('thai')}],'BaoCao_QLHS_'+dayKey(Date.now()));
   },
   logExcel(){const r=[['Thời gian','Thao tác','STT','Họ tên','Mã NV','Barcode','Mã quét','Người thực hiện']].concat((P?.log||[]).map(l=>{const x=l.id?IDX.id.get(l.id):null;return [fmtD(l.t)+' '+fmtTs(l.t).slice(6),l.a+(l.undone?' (đã hoàn tác)':''),x?.stt??'',x?.hoTen??'',x?.maNV??'',x?.barcode??'',l.raw,l.u];}));XL.write([{name:'NhatKy',title:'NHẬT KÝ QUÉT HỒ SƠ',rows:r}],'NhatKy_'+dayKey(Date.now()));},
   head(){return `<div class="ph"><div class="c1" style="display:flex;gap:8px;align-items:center"><img src="${logoSrc()}" style="width:48px;height:48px;object-fit:contain"><div>${ORG1}<br><b>${ORG2}</b><br><span style="font-size:11px">${ORG_ADDR}</span></div></div><div class="c1" style="text-align:center"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><u>Độc lập – Tự do – Hạnh phúc</u></div></div>`;},
   sign(){const d=new Date();return `<div style="text-align:right;font-style:italic;margin-top:10px">Hải Phòng, ngày ${pad(d.getDate())} tháng ${pad(d.getMonth()+1)} năm ${d.getFullYear()}</div><div class="psign"><div><b>NGƯỜI GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>NGƯỜI NHẬN</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>NGƯỜI LẬP</b><i>(Ký, ghi rõ họ tên)</i></div></div><div style="height:70px"></div><div class="pfoot">In từ phần mềm ${APPNAME} – © ${AUTHOR} · ${fmtFull(Date.now())}</div>`;},
   printRows(list,title,sub){
+    const hasDv=list.some(x=>x.dv&&x.dv.length);
     const s={nam:list.filter(x=>sexOf(x.gioiTinh)==='NAM').length,nu:list.filter(x=>sexOf(x.gioiTinh)==='NỮ').length};
     $('printArea').innerHTML=REP.head()+`<div class="ptitle">${esc(title)}</div><div class="psub">Đoàn khám: ${esc(P?.name||'')}${sub?' – '+esc(sub):''}</div>
       <div style="margin-bottom:6px">Tổng số: <b>${list.length}</b> hồ sơ (Nam: ${s.nam} – Nữ: ${s.nu})</div>
-      <table><thead><tr><th>TT</th><th>STT</th><th>Mã NV</th><th>Họ và tên</th><th>Năm sinh</th><th>GT</th><th>Bộ phận</th><th>Barcode</th><th>Giờ phát</th><th>Giờ thu</th><th>Ghi chú</th></tr></thead><tbody>
-      ${list.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${esc(x.stt)}</td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b></td><td style="text-align:center">${esc(x.namSinh)}</td><td style="text-align:center">${esc(x.gioiTinh)}</td><td>${esc(x.boPhan)}</td><td>${esc(x.barcode)}</td><td style="text-align:center">${x.phat?fmtT(x.phat)+' '+fmtD(x.phat).slice(0,5):''}</td><td style="text-align:center">${x.thu?fmtT(x.thu)+' '+fmtD(x.thu).slice(0,5):''}</td><td>${stOf(x)==='qh'?'Quá hạn':stOf(x)==='tcp'?'Chưa phát':esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`+REP.sign();
+      <table><thead><tr><th>TT</th><th>STT</th><th>Mã NV</th><th>Họ và tên</th><th>Năm sinh</th><th>GT</th><th>Bộ phận</th><th>Barcode</th><th>Giờ phát</th><th>Giờ thu</th>${hasDv?'<th>Dịch vụ BNN</th>':''}<th>Ghi chú</th></tr></thead><tbody>
+      ${list.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${esc(x.stt)}</td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b></td><td style="text-align:center">${esc(x.namSinh)}</td><td style="text-align:center">${esc(x.gioiTinh)}</td><td>${esc(x.boPhan)}</td><td>${esc(x.barcode)}</td><td style="text-align:center">${x.phat?fmtT(x.phat)+' '+fmtD(x.phat).slice(0,5):''}</td><td style="text-align:center">${x.thu?fmtT(x.thu)+' '+fmtD(x.thu).slice(0,5):''}</td>${hasDv?`<td>${esc((x.dv||[]).join(', '))}</td>`:''}<td>${[x.thai?'Có thai – không chụp XQ':'',stOf(x)==='qh'?'Quá hạn':stOf(x)==='tcp'?'Chưa phát':'',esc(x.note||'')].filter(Boolean).join('; ')}</td></tr>`).join('')}</tbody></table>`+REP.sign();
+    setTimeout(()=>window.print(),80);
+  },
+  dvExcel(){
+    if(!need('export'))return; const rs=DASH.dvStats(); if(!rs.length)return UI.toast('Đoàn này chưa có dữ liệu dịch vụ BNN');
+    const sn=a=>+a.stt||1e9, all=P.people.filter(x=>x.dv&&x.dv.length).sort((a,b)=>sn(a)-sn(b));
+    const sum=[['Dịch vụ','Tổng','Nam','Nữ','Đã phát','Chưa phát','Đã thu','Đã phát – chưa thu','Chưa thu (tất cả)','Không khám','Có thai (không chụp XQ)','Tỷ lệ thu']]
+      .concat(rs.map(([d,lab,v])=>[lab,v.tot,v.nam,v.nu,v.dp,v.cp,v.dt,v.dk,v.ct,v.kk,v.thai,v.tot?Math.round(v.dt*1000/v.tot)/10+'%':'']));
+    const used=new Set(); const nm=t=>{let n=t.replace(/[\\\/\?\*\[\]:]/g,'').slice(0,28),k=n,i=2;while(used.has(k))k=n.slice(0,25)+'_'+i++;used.add(k);return k;};
+    const sheets=[{name:nm('TongHop_BNN'),title:'BÁO CÁO TỔNG HỢP KHÁM BỆNH NGHỀ NGHIỆP',sub:'Đoàn: '+P.name+' · Xuất lúc '+fmtFull(Date.now()),rows:sum,widths:[30,8,8,8,9,10,9,16,15,11,20,10]},
+      {name:nm('BNN_ChuaPhat'),title:RT.cp+' – KHÁM BNN',rows:REP.rowsFor(all.filter(x=>matchSt(x,'cp')))},
+      {name:nm('BNN_DaPhat'),title:RT.dp+' – KHÁM BNN',rows:REP.rowsFor(all.filter(x=>matchSt(x,'dp')))},
+      {name:nm('BNN_DaThu'),title:RT.dt+' – KHÁM BNN',rows:REP.rowsFor(all.filter(x=>matchSt(x,'dt')))},
+      {name:nm('BNN_ChuaThu'),title:RT.ct+' – KHÁM BNN',rows:REP.rowsFor(all.filter(x=>matchSt(x,'ct')))}];
+    for(const [d,lab] of rs.slice(1)){
+      const pp=all.filter(x=>dvHas(x,d)).sort((a,b)=>(+!!a.phat)-(+!!b.phat)||(+!!a.thu)-(+!!b.thu)||sn(a)-sn(b));
+      sheets.push({name:nm(lab),title:'DANH SÁCH KHÁM '+lab.toUpperCase()+' (chưa phát → đã phát → đã thu)',rows:REP.rowsFor(pp)});
+    }
+    XL.write(sheets,'BaoCao_KhamBNN_'+dayKey(Date.now()));
+  },
+  dvPrint(){
+    if(!need('export'))return; const rs=DASH.dvStats(); if(!rs.length)return UI.toast('Đoàn này chưa có dữ liệu dịch vụ BNN');
+    $('printArea').innerHTML=REP.head()+`<div class="ptitle">BÁO CÁO TỔNG HỢP KHÁM BỆNH NGHỀ NGHIỆP</div><div class="psub">Đoàn khám: ${esc(P?.name||'')} – Thời điểm: ${fmtFull(Date.now())}</div>
+      <table><thead><tr><th>Dịch vụ</th><th>Tổng</th><th>Nam</th><th>Nữ</th><th>Đã phát</th><th>Chưa phát</th><th>Đã thu</th><th>Đã phát – chưa thu</th><th>Chưa thu</th><th>Không khám</th><th>Có thai</th></tr></thead><tbody>
+      ${rs.map(([d,lab,v],i)=>`<tr${i===0?' style="font-weight:700"':''}><td>${esc(lab)}</td>${[v.tot,v.nam,v.nu,v.dp,v.cp,v.dt,v.dk,v.ct,v.kk,v.thai].map(n=>`<td style="text-align:center">${n||''}</td>`).join('')}</tr>`).join('')}</tbody></table>`+REP.sign();
     setTimeout(()=>window.print(),80);
   },
   print(){if(!need('export'))return;const s=REP.sel();REP.printRows(s.rows,s.title,s.sub);},
@@ -1586,7 +1863,7 @@ const REP={
       <tr><td>Chưa phát hồ sơ</td><td>${s.cp}</td><td>${s.cpNam}</td><td>${s.cpNu}</td></tr>
       <tr><td>Đã thu về</td><td>${s.dt}</td><td colspan="2"></td></tr><tr><td>Đã phát – chưa thu</td><td>${s.dk}</td><td colspan="2"></td></tr>
       <tr><td>Thu nhưng chưa phát</td><td>${s.tcp}</td><td colspan="2"></td></tr><tr><td>Quá hạn (thu khác ngày phát)</td><td>${s.qh}</td><td colspan="2"></td></tr>
-      <tr><td>Không khám</td><td>${s.kk}</td><td colspan="2"></td></tr></tbody></table>
+      <tr><td>Không khám</td><td>${s.kk}</td><td colspan="2"></td></tr><tr><td>Có thai – không chụp X-quang</td><td>${s.thai}</td><td colspan="2"></td></tr></tbody></table>
       <p><b>Số hồ sơ đã phát theo ngày:</b> ${Object.keys(s.days).sort().map(d=>dayLab(d)+': '+s.days[d]).join(' · ')||'—'}</p>
       <table><thead><tr><th>Bộ phận</th><th>Tổng</th><th>Đã phát</th><th>Đã thu</th><th>Không khám</th><th>Tỷ lệ thu</th></tr></thead><tbody>${Object.keys(s.bp).sort().map(k=>{const v=s.bp[k];return `<tr><td>${esc(k)}</td><td>${v.tot}</td><td>${v.dp}</td><td>${v.dt}</td><td>${v.kk||''}</td><td>${v.tot?Math.round(v.dt*100/v.tot)+'%':''}</td></tr>`;}).join('')}</tbody></table>`+REP.sign();
     setTimeout(()=>window.print(),80);
@@ -1619,6 +1896,41 @@ const BK={
       saveP();buildIndex();UI.renderTab();UI.modal(`<h3>Gộp dữ liệu xong</h3><p>Từ file: <b>${esc(f.name)}</b> (đoàn “${esc(o.name)}”)</p><p>Cập nhật giờ phát/thu: <b>${up}</b> người · Thêm mới: <b>${add}</b> người.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="UI.closeModal()">OK</button></div>`);
     }catch(e){UI.toast('Lỗi gộp: '+e.message);}
   }
+};
+
+/* =====================================================================
+   BỘ NHỚ TRÊN MÁY
+   ===================================================================== */
+const MEM={
+  fmt(b){return b>=1073741824?(b/1073741824).toFixed(1)+' GB':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB';},
+  async render(){
+    const u=await KV.usage(); let mine=0; for(const it of DB.list()){const p=KV.mem.get('P_'+it.id);if(p)try{mine+=JSON.stringify(p).length;}catch(e){}}
+    $('memBox').innerHTML=(KV.ok?'<span class="pill p-ok">IndexedDB – dung lượng lớn</span>':'<span class="pill p-bad">Đang dùng localStorage (~5 MB) – trình duyệt chặn IndexedDB</span>')+
+      ` Dữ liệu QLHS: <b>${MEM.fmt(mine)}</b> (${DB.list().length} đoàn)`+(u.quota?` · Trình duyệt dùng ${MEM.fmt(u.used)} / cho phép tối đa ~<b>${MEM.fmt(u.quota)}</b>`:'')+
+      (KV.ok?` · ${u.persisted?'🔒 Đã khóa chống tự xóa':'<span title="Trình duyệt có thể tự dọn khi ổ đĩa đầy">Chưa khóa chống tự xóa</span>'}`:'')+
+      (load('offloaded',[]).length?`<div style="margin-top:4px">Đã gỡ khỏi máy (vẫn còn trên máy chủ): ${load('offloaded',[]).length} đoàn – <a href="#" onclick="MEM.reloadAll();return false">tải lại tất cả</a></div>`:'');
+  },
+  trimLogs(){
+    if(!AUTH.isAdmin())return UI.toast('Chỉ quản trị');
+    if(!SYNC.on()&&!confirm('Chế độ máy đơn: nhật ký cũ sẽ bị xóa hẳn (chỉ giữ 1.000 dòng gần nhất mỗi đoàn). Giờ phát/thu của từng người KHÔNG bị ảnh hưởng. Tiếp tục?'))return;
+    let n=0; for(const it of DB.list()){const p=(P&&P.id===it.id)?P:DB.get(it.id);if(!p||!p.log)continue;const keep=p.log.filter((l,i)=>i<1000||(SYNC.on()&&!l._s));n+=p.log.length-keep.length;p.log=keep;DB.save(p);}
+    MEM.render(); UI.toast('Đã rút gọn '+n.toLocaleString('vi-VN')+' dòng nhật ký cũ'+(SYNC.on()?' (bản đầy đủ vẫn lưu trên máy chủ)':''));
+  },
+  offloadDlg(){
+    if(!SYNC.on())return UI.toast('Chức năng này cần máy chủ đồng bộ (dữ liệu được giữ trên máy chủ, gỡ khỏi máy này cho nhẹ).');
+    const l=DB.list().filter(x=>x.synced&&!(x.dirty||x.logs));
+    UI.modal(`<h3>📤 Gỡ đoàn khám khỏi máy này</h3><p class="muted">Chỉ gỡ ở <b>máy này</b> – dữ liệu vẫn còn nguyên trên máy chủ và các máy khác. Cần xem lại thì bấm “Tải lại”. Chỉ hiện các đoàn đã đồng bộ xong.</p>
+      <div class="tblwrap" style="max-height:50vh"><table class="t"><tr><th></th><th>Đoàn khám</th><th>Trạng thái</th><th class="num">Hồ sơ</th></tr>${l.map(d=>`<tr><td><input type="checkbox" value="${d.id}" ${['xong','luu'].includes(d.meta?.trangThai)&&!(P&&P.id===d.id)?'checked':''}></td><td>${esc(d.name)}</td><td>${(DST[d.meta?.trangThai||'dang']||[''])[0]}</td><td class="num">${d.n||0}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Không có đoàn nào đã đồng bộ xong.</td></tr>'}</table></div>
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="UI.closeModal()">Hủy</button><button class="btn pri" onclick="MEM.offload()">Gỡ các đoàn đã chọn</button></div>`);
+  },
+  offload(){
+    const ids=[...document.querySelectorAll('#modalBx input:checked')].map(i=>i.value); if(!ids.length)return UI.closeModal();
+    const off=new Set(load('offloaded',[])); ids.forEach(id=>{off.add(id);DB.remove(id);}); store('offloaded',[...off]);
+    if(P&&ids.includes(P.id)){P=null;store('cur',null);const l=DOAN.list();if(l.length)openProject(l[l.length-1].id);else{buildIndex();snapShadow();}}
+    UI.closeModal(); APP.renderProjSel(); MEM.render(); UI.toast('Đã gỡ '+ids.length+' đoàn khỏi máy này');
+  },
+  reload(id){const off=load('offloaded',[]).filter(x=>x!==id);store('offloaded',off);UI.toast('Đang tải lại đoàn từ máy chủ…');SYNC.sync(true);},
+  reloadAll(){store('offloaded',[]);UI.toast('Đang tải lại từ máy chủ…');SYNC.sync(true);}
 };
 
 /* =====================================================================
@@ -1716,8 +2028,8 @@ const APP={
     const ad=AUTH.isAdmin();
     document.querySelectorAll('[data-admin]').forEach(e=>e.classList.toggle('hidden',!ad));
     document.querySelectorAll('[data-perm]').forEach(e=>e.classList.toggle('hidden',!e.dataset.perm.split('|').some(can)));
-    $('mKK').classList.toggle('hidden',!can('kk')); $('mThu').classList.toggle('hidden',!can('thu'));
-    if(!can('thu')&&can('kk'))SCAN.setThuMode('kk');
+    $('mKK').classList.toggle('hidden',!can('kk')); $('mThu').classList.toggle('hidden',!can('thu')); $('mThai').classList.toggle('hidden',!can('thai'));
+    if(!can('thu'))SCAN.setThuMode(can('kk')?'kk':'thai');
     const tb=document.querySelector('#tabs button.on'); if(tb&&tb.classList.contains('hidden'))UI.show('doan');
   },
   renderProjSel(){const l=DOAN.list();$('projSel').innerHTML=l.length?l.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.n||0})</option>`).join(''):'<option value="">— chưa có đoàn —</option>';if(P)$('projSel').value=P.id;},
@@ -1734,11 +2046,12 @@ const APP={
   applyLogo(){const s=logoSrc();['hdLogo','lockLogo','setLogo'].forEach(i=>$(i).innerHTML=`<img src="${s}" alt="logo">`);},
   renderLogo(){APP.applyLogo();},
   loadLogo(f){if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,256/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);APP.setLogo(c.toDataURL('image/png'));};img.src=r.result;};r.readAsDataURL(f);},
-  setLogo(d){if(d)store('logo',d);else localStorage.removeItem(LS+'logo');APP.applyLogo();}
+  setLogo(d){if(d)store('logo',d);else unstore('logo');APP.applyLogo();}
 };
 
 /* ---------------- KHỞI ĐỘNG ---------------- */
-(function boot(){
+(async function boot(){
+  await KV.init();
   APP.applyLogo();
   $('lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')AUTH.login();});
   $('lgUser').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgPass').focus();});
