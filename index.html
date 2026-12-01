@@ -311,6 +311,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
             <label><input type="checkbox" id="optSound" checked> Âm báo</label>
             <button class="btn sm" style="color:var(--ink)" onclick="SCAN.undo('phat')">↶ Hoàn tác lần quét cuối</button>
           </div>
+          <div id="phatNote" class="hidden" style="background:#fff3df;color:#8a4b00;border-radius:8px;padding:8px 12px;margin-top:10px;font-weight:600">📥 Đoàn này là <b>CHỈ THU VỀ</b> – hồ sơ đã phát cho người khám từ trước. Không cần quét phát, chuyển sang thẻ <b>Thu hồ sơ</b>.</div>
           <div class="minis" id="miniPhat"></div>
           <div class="result" id="resPhat"><span class="muted">Chờ quét…</span></div>
         </div>
@@ -359,6 +360,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
           <option value="kk">Không khám</option>
           <option value="thai">🤰 Có thai – không chụp X-quang</option>
           <option value="add">Bổ sung tại chỗ</option>
+          <option value="pre">Phát trước (không quét phát)</option>
         </select>
         <select id="fSex" onchange="LIST.page=0;LIST.render()"><option value="">Nam + Nữ</option><option value="NAM">Nam</option><option value="NỮ">Nữ</option></select>
         <select id="fBp" onchange="LIST.page=0;LIST.render()"></select>
@@ -366,6 +368,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <select id="fDay" onchange="LIST.page=0;LIST.render()"></select>
         <button class="btn" onclick="LIST.exportCur()">⬇ Xuất Excel</button>
         <button class="btn" onclick="LIST.printCur()">🖨 In</button>
+        <button class="btn" data-perm="phat" onclick="LIST.preBulk()" title="Hồ sơ đã phát cho người khám từ trước (VD: công ty tự phát)">📥 Đánh dấu đã phát trước</button>
       </div>
       <div class="muted" id="listInfo" style="margin-bottom:6px"></div>
       <div class="tblwrap" style="max-height:62vh"><table class="t" id="listTbl"></table></div>
@@ -469,6 +472,7 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
         <label class="f">Cách nhập<select id="impMode"><option value="new">Tạo ĐOÀN KHÁM MỚI</option><option value="append">Bổ sung vào đoàn đang làm việc</option><option value="replace">Thay danh sách của đoàn đang làm việc (giữ dữ liệu quét khớp mã)</option><option value="dv">🩺 Chỉ cập nhật dịch vụ khám BNN cho người đã có trong đoàn</option></select></label>
       </div>
       <div class="grid" id="impCols" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;background:#fff8ec;border:1px solid #ffd59a;border-radius:8px;padding:8px 10px;width:fit-content"><input type="checkbox" id="impCT"> <b>📥 Hồ sơ đã phát cho người khám từ trước – đoàn này CHỈ THU VỀ</b> <span class="muted" style="font-size:12.5px">(khi tạo đoàn mới)</span></label>
       <div id="impDv" style="margin-top:14px"></div>
       <div class="muted" id="impInfo" style="margin:10px 0 6px"></div>
       <div class="tblwrap" style="max-height:40vh"><table class="t" id="impPrev"></table></div>
@@ -607,7 +611,7 @@ const QCrypto=(function(){
    ===================================================================== */
 const ORG1='CÔNG TY CỔ PHẦN DỊCH VỤ Y TẾ HÀ NỘI', ORG2='PHÒNG KHÁM ĐA KHOA HẢI PHÒNG';
 const ORG_ADDR='33 Kỳ Đồng, Phường Hồng Bàng, Thành phố Hải Phòng – ĐT: 0225 3530 838';
-const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.4 (11/2026)';
+const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.5 (12/2026)';
 const AUTHOR='Vũ Thiên Ngoạn', AUTHOR_TEL='0968 834 366';
 const LS='QLHS1_';
 const DEFAULT_SERVER=''; // tác giả có thể điền sẵn URL máy chủ khi đóng gói cho khách
@@ -1181,16 +1185,21 @@ window.addEventListener('offline',()=>{SYNC.err='net';SYNC.render();});
 function stOf(x){
   if(x.kk)return 'kk';
   if(x.thu&&!x.phat)return 'tcp';
-  if(x.thu)return (x.phat&&dayKey(x.phat)!==dayKey(x.thu))?'qh':'dt';
+  if(x.thu)return (x.phat&&!isPre(x)&&dayKey(x.phat)!==dayKey(x.thu))?'qh':'dt';
   if(x.phat)return 'dk';
   return 'cp';
 }
 const ST_LABEL={cp:['Chưa phát','p-mute'],dk:['Đang khám','p-info'],dt:['Đã thu','p-ok'],qh:['Quá hạn','p-warn'],tcp:['Thu – chưa phát','p-bad'],kk:['Không khám','p-mute']};
+const PRE='PHÁT TRƯỚC';
+function isPre(x){return x&&x.phatBy===PRE;}
+function chiThu(){return !!(P&&P.meta&&P.meta.chiThu);}
+function fmtPhat(x){return x.phat?(isPre(x)?'Phát trước':fmtTs(x.phat)):'';}
+function markPre(list){const t=Date.now();let n=0;for(const x of list)if(!x.phat&&!x.kk){x.phat=t;x.phatBy=PRE;n++;}return n;}
 function stPill(x){const s=stOf(x);return `<span class="pill ${ST_LABEL[s][1]}">${ST_LABEL[s][0]}</span>`+(x.thai?' <span class="pill p-thai" title="Có thai – không chụp X-quang">🤰 Không chụp XQ</span>':'');}
 function matchSt(x,f){
   if(!f)return true; const s=stOf(x);
   switch(f){case 'cp':return !x.phat&&!x.kk; case 'dp':return !!x.phat; case 'dk':return !!x.phat&&!x.thu&&!x.kk; case 'dt':return !!x.thu;
-    case 'tcp':return s==='tcp'; case 'qh':return s==='qh'; case 'kk':return !!x.kk; case 'thai':return !!x.thai; case 'ct':return !x.thu&&!x.kk; case 'add':return !!x.added; case 'all':return true;}
+    case 'tcp':return s==='tcp'; case 'qh':return s==='qh'; case 'kk':return !!x.kk; case 'thai':return !!x.thai; case 'ct':return !x.thu&&!x.kk; case 'pre':return isPre(x); case 'add':return !!x.added; case 'all':return true;}
   return true;
 }
 function stats(){
@@ -1202,7 +1211,7 @@ function stats(){
     else if(!x.kk){s.cp++; if(sx==='NAM')s.cpNam++; else if(sx==='NỮ')s.cpNu++;}
     if(x.thu)s.dt++; if(x.phat&&!x.thu&&!x.kk)s.dk++; if(x.kk)s.kk++; if(x.thai)s.thai++;
     const st=stOf(x); if(st==='tcp')s.tcp++; if(st==='qh')s.qh++;
-    if(x.phat&&x.thu&&st==='dt'){s.durSum+=durMin(x.phat,x.thu);s.durN++;}
+    if(x.phat&&x.thu&&st==='dt'&&!isPre(x)){s.durSum+=durMin(x.phat,x.thu);s.durN++;}
     for(const [key,obj] of [[x.boPhan||'(Trống)',s.bp],[x.cty||'(Trống)',s.cty]]){
       const o=obj[key]||(obj[key]={tot:0,dp:0,dt:0,kk:0}); o.tot++; if(x.phat)o.dp++; if(x.thu)o.dt++; if(x.kk)o.kk++;
     }
@@ -1297,7 +1306,7 @@ const SCAN={
   setThuMode(m){SCAN.thuMode=m;$('mThu').classList.toggle('on',m==='thu');$('mKK').classList.toggle('on',m==='kk');$('mThai').classList.toggle('on',m==='thai');
     $('thuBox').className='scanbox '+(m==='kk'?'kk':m==='thai'?'thai':'thu');
     $('thuTitle').textContent=m==='kk'?'🚫 ĐÁNH DẤU KHÔNG KHÁM':m==='thai'?'🤰 CÓ THAI – KHÔNG CHỤP X-QUANG':'📥 THU HỒ SƠ';
-    $('thuDesc').textContent=m==='kk'?'Quét mã người không tham gia khám để loại khỏi danh sách chưa phát. Quét lại lần nữa để bỏ đánh dấu.':m==='thai'?'Quét mã / gõ tên người đang có thai để đánh dấu KHÔNG CHỤP X-QUANG (vẫn khám các mục khác). Quét lại lần nữa để bỏ đánh dấu.':'Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.';
+    $('thuDesc').textContent=m==='thu'&&chiThu()?'📥 Đoàn CHỈ THU VỀ: hồ sơ đã phát cho người khám từ trước – chỉ cần quét BARCODE khi thu, không báo “chưa phát”.':m==='kk'?'Quét mã người không tham gia khám để loại khỏi danh sách chưa phát. Quét lại lần nữa để bỏ đánh dấu.':m==='thai'?'Quét mã / gõ tên người đang có thai để đánh dấu KHÔNG CHỤP X-QUANG (vẫn khám các mục khác). Quét lại lần nữa để bỏ đánh dấu.':'Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.';
     $('inThu').focus();},
   find(raw){
     const k=normCode(raw); if(!k)return {x:null};
@@ -1338,7 +1347,9 @@ const SCAN={
       if(x.thu){cls='warn';head='⚠ HỒ SƠ ĐÃ THU TRƯỚC ĐÓ';note='Thu lúc '+fmtTs(x.thu)+(x.thuBy?' ('+x.thuBy+')':'')+'. Không ghi đè.';SCAN.log(mode,x,raw,'warn','Thu trùng');}
       else{
         x.thu=now;x.thuBy=who;if(x.kk)x.kk=null;
-        if(!x.phat){cls='bad';head='⚠ ĐÃ THU nhưng CHƯA PHÁT';note='Hồ sơ này chưa được quét phát. Đã ghi nhận giờ thu – vui lòng kiểm tra.';}
+        if(!x.phat&&chiThu()){x.phat=now;x.phatBy=PRE;head='✔ THU HỒ SƠ THÀNH CÔNG';note='Đoàn <b>chỉ thu về</b> (hồ sơ đã phát cho người khám từ trước).';}
+        else if(isPre(x)){head='✔ THU HỒ SƠ THÀNH CÔNG';note='Hồ sơ đã phát từ trước – nay đã thu về.';}
+        else if(!x.phat){cls='bad';head='⚠ ĐÃ THU nhưng CHƯA PHÁT';note='Hồ sơ này chưa được quét phát. Đã ghi nhận giờ thu – vui lòng kiểm tra.';}
         else if(dayKey(x.phat)!==dayKey(x.thu)){cls='warn';head='⚠ ĐÃ THU – QUÁ HẠN';note='Phát ngày '+fmtD(x.phat)+', thu ngày '+fmtD(x.thu)+' (khác ngày khám).';}
         else{head='✔ THU HỒ SƠ THÀNH CÔNG';note='Thời gian hoàn thành khám: <b>'+fmtDur(durMin(x.phat,x.thu))+'</b> (giờ:phút)';}
         SCAN.log(mode,x,raw,cls,'Thu');
@@ -1357,7 +1368,7 @@ const SCAN={
       ${note?`<div style="margin-top:4px">${note}</div>`:''}
       <div class="kv"><b>STT</b><span style="font-size:20px;font-weight:800">${esc(x.stt??'')}</span><b>Họ và tên</b><span style="font-weight:700">${esc(x.hoTen)}</span>
       <b>Năm sinh / GT</b><span>${esc(x.namSinh)} · ${esc(x.gioiTinh)}</span><b>Bộ phận</b><span>${esc(x.boPhan)}</span><b>Mã NV</b><span>${esc(x.maNV)}</span><b>Barcode</b><span>${esc(x.barcode)}</span>
-      <b>Giờ phát</b><span>${x.phat?fmtTs(x.phat):'—'}</span><b>Giờ thu</b><span>${x.thu?fmtTs(x.thu):'—'}</span>${x.dv&&x.dv.length?`<b>Dịch vụ BNN</b><span>${dvChips(x)}</span>`:''}<b>Trạng thái</b><span>${stPill(x)}</span><b>X-quang</b><span>${x.thai?'<b style="color:#9b2c74">🤰 CÓ THAI – KHÔNG CHỤP X-QUANG</b>':'Chụp bình thường'}${can('thai')&&sexOf(x.gioiTinh)!=='NAM'&&mode!=='thai'?` <button class="btn sm" style="margin-left:6px" onclick="SCAN.go('thai','','${x.id}')">${x.thai?'↺ Bỏ đánh dấu có thai':'🤰 Đánh dấu có thai'}</button>`:''}</span></div>`;
+      <b>Giờ phát</b><span>${fmtPhat(x)||'—'}</span><b>Giờ thu</b><span>${x.thu?fmtTs(x.thu):'—'}</span>${x.dv&&x.dv.length?`<b>Dịch vụ BNN</b><span>${dvChips(x)}</span>`:''}<b>Trạng thái</b><span>${stPill(x)}</span><b>X-quang</b><span>${x.thai?'<b style="color:#9b2c74">🤰 CÓ THAI – KHÔNG CHỤP X-QUANG</b>':'Chụp bình thường'}${can('thai')&&sexOf(x.gioiTinh)!=='NAM'&&mode!=='thai'?` <button class="btn sm" style="margin-left:6px" onclick="SCAN.go('thai','','${x.id}')">${x.thai?'↺ Bỏ đánh dấu có thai':'🤰 Đánh dấu có thai'}</button>`:''}</span></div>`;
     UI.beep(cls==='ok',cls==='warn');
     if(mode==='phat'&&$('optPop').checked)SCAN.pop(x,popKind);
     SCAN.renderSide();
@@ -1384,6 +1395,7 @@ const SCAN={
     (mode==='phat'?$('resPhat'):$('resThu')).innerHTML='<span class="muted">Đã hoàn tác. Chờ quét…</span>';
   },
   renderSide(){
+    if(SCAN.thuMode==='thu')$('thuDesc').textContent=chiThu()?'📥 Đoàn CHỈ THU VỀ: hồ sơ đã phát cho người khám từ trước – chỉ cần quét BARCODE khi thu, không báo “chưa phát”.':'Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.'; const pn=$('phatNote'); if(pn)pn.classList.toggle('hidden',!chiThu());
     if(!P){$('miniPhat').innerHTML=$('miniThu').innerHTML='';return;}
     const s=stats();
     $('miniPhat').innerHTML=`<div><b>${s.dp}</b><span>Đã phát / ${s.tot}</span></div><div><b>${s.cp}</b><span>Chưa phát</span></div><div><b>${s.days[dayKey(Date.now())]||0}</b><span>Phát hôm nay</span></div>`;
@@ -1518,7 +1530,7 @@ const LIST={
     $('listInfo').textContent=`${d.length.toLocaleString('vi-VN')} / ${(P?.people.length||0).toLocaleString('vi-VN')} người`;
     $('listTbl').innerHTML=`<tr><th class="num">STT</th><th>Mã NV</th><th>Họ và tên</th><th>Bộ phận</th><th>CTY</th><th>Năm sinh</th><th>GT</th><th>Barcode</th><th>Giờ phát</th><th>Giờ thu</th><th>TG khám</th><th>Trạng thái</th><th></th></tr>`+
       sl.map(x=>`<tr><td class="num"><b>${esc(x.stt)}</b></td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b>${x.added?' <span class="pill p-info">bổ sung</span>':''}${dvChips(x)}</td><td>${esc(x.boPhan)}</td><td title="${esc(x.cty)}">${esc(String(x.cty||'').slice(0,26))}</td><td>${esc(x.namSinh)}</td><td>${esc(x.gioiTinh)}</td><td>${esc(x.barcode)}</td>
-      <td>${x.phat?fmtTs(x.phat):''}</td><td>${x.thu?fmtTs(x.thu):''}</td><td>${x.phat&&x.thu&&stOf(x)==='dt'?fmtDur(durMin(x.phat,x.thu)):''}</td><td>${stPill(x)}</td>
+      <td>${fmtPhat(x)}</td><td>${x.thu?fmtTs(x.thu):''}</td><td>${x.phat&&x.thu&&stOf(x)==='dt'&&!isPre(x)?fmtDur(durMin(x.phat,x.thu)):''}</td><td>${stPill(x)}</td>
       <td><button class="btn sm" onclick="LIST.edit('${x.id}')">${ad?'Sửa':'Xem'}</button></td></tr>`).join('');
     $('listPager').innerHTML=pages>1?`<button class="btn sm" ${LIST.page?'':'disabled'} onclick="LIST.page--;LIST.render()">‹ Trước</button> Trang ${LIST.page+1}/${pages} <button class="btn sm" ${LIST.page<pages-1?'':'disabled'} onclick="LIST.page++;LIST.render()">Sau ›</button>`:'';
   },
@@ -1544,6 +1556,12 @@ const LIST={
     SCAN.log('edit',x,'','warn','Sửa thông tin'); saveP(); buildIndex(); UI.closeModal(); LIST.render(); UI.toast('Đã lưu');
   },
   del(id){if(!need('edit'))return;if(!confirm('Xóa người này khỏi danh sách?'))return;P.people=P.people.filter(x=>x.id!==id);saveP();buildIndex();UI.closeModal();LIST.render();},
+  preBulk(){
+    if(!need('phat'))return; const l=LIST.cur.filter(x=>!x.phat&&!x.kk);
+    if(!l.length)return UI.toast('Trong danh sách đang lọc không còn ai chưa phát');
+    if(!confirm('Đánh dấu '+l.length+' người (đang lọc, chưa phát) là ĐÃ PHÁT TRƯỚC?\nDùng khi hồ sơ đã phát cho người khám từ trước – giờ chỉ cần thu về.'))return;
+    const n=markPre(l); SCAN.log('edit',null,'','warn','Đánh dấu phát trước '+n+' hồ sơ'); saveP(); LIST.render(); UI.toast('Đã đánh dấu '+n+' hồ sơ là PHÁT TRƯỚC');
+  },
   exportCur(){if(!need('export'))return;const dv=$('fDv').value;REP.toExcel(LIST.cur,'DanhSach_'+($('fSt').selectedOptions[0].text)+(dv?'_'+(dv==='*'?'BNN':dv):''),true);},
   printCur(){if(!need('export'))return;const dv=$('fDv').value;REP.printRows(LIST.cur,'DANH SÁCH HỒ SƠ – '+$('fSt').selectedOptions[0].text.toUpperCase(),dv?'Dịch vụ: '+(dv==='*'?'Khám BNN (bất kỳ)':dv):'');}
 };
@@ -1583,6 +1601,7 @@ const ADD={
     const ns2=/^\d{2}\/\d{2}\/\d{4}$/.test(ns)?ns:ns;
     const x={id:newId(),stt:+stt||stt,maNV:$('aMaNV').value.trim(),hoTen:ten,boPhan:$('aBP').value.trim(),cty:$('aCTY').value.trim(),namSinh:ns2,gioiTinh:gt,barcode:bc,cccd:cc,dc:$('aDC').value.trim(),ngayCap:$('aNC').value.trim(),dv:dvSplit($('aDV').value),added:Date.now(),addedBy:AUTH.cur?.u||'',phat:null,thu:null,kk:null};
     if($('aPhat').value==='1'&&can('phat')){x.phat=Date.now();x.phatBy=AUTH.cur?.u||'';}
+    else if(chiThu()){x.phat=Date.now();x.phatBy=PRE;}
     P.people.push(x); SCAN.log('add',x,cc,'ok','Bổ sung'+(x.phat?' + phát':'')); saveP(); buildIndex();
     if(x.phat){const keep=$('optPop').checked;$('optPop').checked=true;SCAN.pop(x,'phat');$('optPop').checked=keep;}
     UI.toast('Đã thêm '+ten+' – STT '+x.stt); ADD.clear(); ADD.render();
@@ -1659,7 +1678,7 @@ const IMP=(function(){
   function setWB(wb){
     WB=wb; let bestS=wb.sheets.find(s=>fold(s.name)==='DATA'&&s.rows.length>1);
     if(!bestS){let bs=-1;for(const s of wb.sheets){const i=detectHeader(s.rows);const sc=(s.rows[i]||[]).filter(c=>FIELDS.some(([, ,re])=>re.test(fold(c)))).length*10000+Math.min(s.rows.length,9999);if(sc>bs){bs=sc;bestS=s;}}}
-    sh=bestS; hdr=detectHeader(sh.rows); autoMap(); autoDv(); $('impName').value=''; if($('impDvAll'))$('impDvAll').value=''; render();
+    sh=bestS; hdr=detectHeader(sh.rows); autoMap(); autoDv(); $('impName').value=''; $('impCT').checked=false; if($('impDvAll'))$('impDvAll').value=''; render();
     $('impMap').scrollIntoView({behavior:'smooth'});
   }
   async function readFile(f){
@@ -1708,8 +1727,8 @@ const IMP=(function(){
           <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" onclick="UI.closeModal();UI.show('dash')">Xem tổng hợp</button></div>`);
         return;
       }
-      if(mode==='new'||!P){newProject(nm,{cty:(ppl.find(p=>p.cty)||{}).cty||'',tuNgay:dayKey(Date.now()),trangThai:'dang',members:[]},ppl);}
-      else if(mode==='append'){const have=new Set(P.people.map(x=>normCode(x.barcode)||('#'+normCode(x.maNV))));let add=0;ppl.forEach(p=>{const k=normCode(p.barcode)||('#'+normCode(p.maNV));if(!have.has(k)){P.people.push(p);add++;}});UI.toast('Bổ sung '+add+' người mới');}
+      if(mode==='new'||!P){const ct=$('impCT').checked;if(ct)markPre(ppl);newProject(nm,{cty:(ppl.find(p=>p.cty)||{}).cty||'',tuNgay:dayKey(Date.now()),trangThai:'dang',members:[],chiThu:ct},ppl);}
+      else if(mode==='append'){const have=new Set(P.people.map(x=>normCode(x.barcode)||('#'+normCode(x.maNV))));let add=0;ppl.forEach(p=>{const k=normCode(p.barcode)||('#'+normCode(p.maNV));if(!have.has(k)){if(chiThu())markPre([p]);P.people.push(p);add++;}});UI.toast('Bổ sung '+add+' người mới');}
       else{ if(!confirm('Thay toàn bộ danh sách của đoàn “'+P.name+'”? Dữ liệu quét sẽ được giữ cho những người khớp barcode / mã NV.'))return;
         const old=new Map();P.people.forEach(x=>{if(x.barcode)old.set('b'+normCode(x.barcode),x);if(x.maNV)old.set('n'+normCode(x.maNV),x);});
         ppl.forEach(p=>{const o=(p.barcode&&old.get('b'+normCode(p.barcode)))||(p.maNV&&old.get('n'+normCode(p.maNV)));if(o){p.id=o.id;p.ts=o.ts;p.phat=o.phat;p.thu=o.thu;p.kk=o.kk;p.phatBy=o.phatBy;p.thuBy=o.thuBy;p.thai=o.thai;p.thaiBy=o.thaiBy;if(!p.dv.length&&o.dv)p.dv=o.dv;}});
@@ -1803,7 +1822,7 @@ const REP={
   },
   rowsFor(list){
     return [['TT','STT','Mã NV','Họ và tên','Năm sinh','Giới tính','Bộ phận','CTY','Barcode','Giờ phát','Giờ thu','TG khám','Trạng thái','Dịch vụ BNN','Có thai (không chụp XQ)','Ghi chú']].concat(
-      list.map((x,i)=>[i+1,x.stt===''?'':(isNaN(+x.stt)?x.stt:+x.stt),x.maNV,x.hoTen,x.namSinh,x.gioiTinh,x.boPhan,x.cty,x.barcode,x.phat?fmtTs(x.phat):'',x.thu?fmtTs(x.thu):'',x.phat&&x.thu&&stOf(x)==='dt'?fmtDur(durMin(x.phat,x.thu)):'',ST_LABEL[stOf(x)][0],(x.dv||[]).join(', '),x.thai?'X':'',x.note||'']));
+      list.map((x,i)=>[i+1,x.stt===''?'':(isNaN(+x.stt)?x.stt:+x.stt),x.maNV,x.hoTen,x.namSinh,x.gioiTinh,x.boPhan,x.cty,x.barcode,fmtPhat(x),x.thu?fmtTs(x.thu):'',x.phat&&x.thu&&stOf(x)==='dt'&&!isPre(x)?fmtDur(durMin(x.phat,x.thu)):'',ST_LABEL[stOf(x)][0],(x.dv||[]).join(', '),x.thai?'X':'',x.note||'']));
   },
   toExcel(list,name,withTitle){XL.write([{name:'DanhSach',title:withTitle?name.replace(/^DanhSach_/,'DANH SÁCH – ').toUpperCase():null,rows:REP.rowsFor(list)}],name+'_'+dayKey(Date.now()));},
   excel(){if(!need('export'))return;const s=REP.sel();XL.write([{name:'DanhSach',title:s.title,sub:(s.sub?s.sub+' · ':'')+'Đoàn: '+P.name+' · Xuất lúc '+fmtTs(Date.now()),rows:REP.rowsFor(s.rows)}],s.title.replace(/DANH SÁCH /,'DS_').replace(/\s+/g,'_')+'_'+dayKey(Date.now()));},
@@ -1826,7 +1845,7 @@ const REP={
     $('printArea').innerHTML=REP.head()+`<div class="ptitle">${esc(title)}</div><div class="psub">Đoàn khám: ${esc(P?.name||'')}${sub?' – '+esc(sub):''}</div>
       <div style="margin-bottom:6px">Tổng số: <b>${list.length}</b> hồ sơ (Nam: ${s.nam} – Nữ: ${s.nu})</div>
       <table><thead><tr><th>TT</th><th>STT</th><th>Mã NV</th><th>Họ và tên</th><th>Năm sinh</th><th>GT</th><th>Bộ phận</th><th>Barcode</th><th>Giờ phát</th><th>Giờ thu</th>${hasDv?'<th>Dịch vụ BNN</th>':''}<th>Ghi chú</th></tr></thead><tbody>
-      ${list.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${esc(x.stt)}</td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b></td><td style="text-align:center">${esc(x.namSinh)}</td><td style="text-align:center">${esc(x.gioiTinh)}</td><td>${esc(x.boPhan)}</td><td>${esc(x.barcode)}</td><td style="text-align:center">${x.phat?fmtT(x.phat)+' '+fmtD(x.phat).slice(0,5):''}</td><td style="text-align:center">${x.thu?fmtT(x.thu)+' '+fmtD(x.thu).slice(0,5):''}</td>${hasDv?`<td>${esc((x.dv||[]).join(', '))}</td>`:''}<td>${[x.thai?'Có thai – không chụp XQ':'',stOf(x)==='qh'?'Quá hạn':stOf(x)==='tcp'?'Chưa phát':'',esc(x.note||'')].filter(Boolean).join('; ')}</td></tr>`).join('')}</tbody></table>`+REP.sign();
+      ${list.map((x,i)=>`<tr><td style="text-align:center">${i+1}</td><td style="text-align:center">${esc(x.stt)}</td><td>${esc(x.maNV)}</td><td><b>${esc(x.hoTen)}</b></td><td style="text-align:center">${esc(x.namSinh)}</td><td style="text-align:center">${esc(x.gioiTinh)}</td><td>${esc(x.boPhan)}</td><td>${esc(x.barcode)}</td><td style="text-align:center">${x.phat?(isPre(x)?'Phát trước':fmtT(x.phat)+' '+fmtD(x.phat).slice(0,5)):''}</td><td style="text-align:center">${x.thu?fmtT(x.thu)+' '+fmtD(x.thu).slice(0,5):''}</td>${hasDv?`<td>${esc((x.dv||[]).join(', '))}</td>`:''}<td>${[x.thai?'Có thai – không chụp XQ':'',stOf(x)==='qh'?'Quá hạn':stOf(x)==='tcp'?'Chưa phát':'',esc(x.note||'')].filter(Boolean).join('; ')}</td></tr>`).join('')}</tbody></table>`+REP.sign();
     setTimeout(()=>window.print(),80);
   },
   dvExcel(){
@@ -1947,7 +1966,7 @@ const DOAN={
     $('doanInfo').textContent=l.length+' đoàn khám'+(AUTH.isAdmin()?'':' được phân công cho bạn');
     $('doanGrid').innerHTML=l.length?l.map(d=>{const m=d.meta||{},s=DST[m.trangThai||'dang'],cur=P&&P.id===d.id;
       return `<div class="dcard${cur?' cur':''}">
-        <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="dn">${esc(d.name)}</div><span class="pill ${s[1]}">${s[0]}</span></div>
+        <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div class="dn">${esc(d.name)}</div><span class="pill ${s[1]}">${s[0]}</span></div>${m.chiThu?'<div style="margin-top:4px"><span class="pill p-warn">📥 Chỉ thu về (đã phát trước)</span></div>':''}
         <div class="dm">${m.cty?`<div>🏢 ${esc(m.cty)}</div>`:''}${m.tuNgay?`<div>📅 ${dd(m.tuNgay)}${m.denNgay&&m.denNgay!==m.tuNgay?' → '+dd(m.denNgay):''}</div>`:''}${m.diaDiem?`<div>📍 ${esc(m.diaDiem)}</div>`:''}${m.truongDoan?`<div>👤 Trưởng đoàn: ${esc(m.truongDoan)}</div>`:''}
           <div>👥 Thành viên: ${(m.members||[]).length?esc(m.members.join(', ')):'<i>tất cả</i>'}</div></div>
         <div class="dstat"><div><b>${d.n||0}</b><span>hồ sơ</span></div><div><b>${d.dp||0}</b><span>đã phát</span></div><div><b>${d.dt||0}</b><span>đã thu</span></div><div><b>${d.kk||0}</b><span>không khám</span></div></div>
@@ -1972,6 +1991,7 @@ const DOAN={
         <label class="f">Trưởng đoàn<input type="text" id="dfL" value="${esc(m.truongDoan||'')}"></label>
         <label class="f">Trạng thái<select id="dfS">${Object.entries(DST).map(([k,v])=>`<option value="${k}" ${(m.trangThai||'dang')===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>
         <label class="f">Ghi chú<input type="text" id="dfG" value="${esc(m.ghiChu||'')}"></label>
+        <label style="grid-column:1/3;display:flex;gap:8px;align-items:flex-start;background:#fff8ec;border:1px solid #ffd59a;border-radius:8px;padding:8px 10px"><input type="checkbox" id="dfCT" ${m.chiThu?'checked':''} style="margin-top:3px"><span><b>📥 Hồ sơ đã phát cho người khám từ trước – đoàn này CHỈ THU VỀ</b><br><span class="muted" style="font-size:12.5px">Mọi người chưa phát được tính là “Phát trước”; quét thu không báo “chưa phát”, không tính quá hạn.</span></span></label>
       </div>
       <div style="margin-top:12px;font-weight:700;font-size:13px;color:var(--ink2)">Thành viên được phân công ${AUTH.isAdmin()?'':'<span class="muted">(chỉ quản trị thay đổi)</span>'}</div>
       <div class="muted" style="font-size:12.5px">Không chọn ai = mọi thành viên đều thấy đoàn này.</div>
@@ -1984,10 +2004,12 @@ const DOAN={
   save(id){
     const name=$('dfN').value.trim(); if(!name)return UI.toast('Nhập tên đoàn khám');
     const old=id?(DB.list().find(x=>x.id===id)||{}).meta||{}:{};
-    const meta={cty:$('dfC').value.trim(),tuNgay:$('dfT').value,denNgay:$('dfD').value,diaDiem:$('dfA').value.trim(),truongDoan:$('dfL').value.trim(),trangThai:$('dfS').value,ghiChu:$('dfG').value.trim(),
+    const meta={cty:$('dfC').value.trim(),tuNgay:$('dfT').value,denNgay:$('dfD').value,diaDiem:$('dfA').value.trim(),truongDoan:$('dfL').value.trim(),trangThai:$('dfS').value,ghiChu:$('dfG').value.trim(),chiThu:$('dfCT').checked,
       members:AUTH.isAdmin()?[...document.querySelectorAll('#dfM input:checked')].map(i=>i.value):(old.members||[])};
     if(id){
-      const keep=P; openProject(id); P.name=name; P.meta=meta; saveP();
+      const keep=P; openProject(id); P.name=name; P.meta=meta;
+      if(meta.chiThu&&!old.chiThu){const n=markPre(P.people);if(n)UI.toast('Đã đánh dấu '+n+' hồ sơ là PHÁT TRƯỚC');}
+      saveP();
       if(keep&&keep.id!==id)openProject(keep.id); else {buildIndex();}
     } else newProject(name,meta,[]);
     UI.closeModal(); APP.renderProjSel(); DOAN.render(); UI.toast('Đã lưu đoàn khám “'+name+'”');
