@@ -90,6 +90,41 @@ table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums
 /* ---------- scan ---------- */
 .scanwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
 @media (max-width:1000px){.scanwrap{grid-template-columns:1fr}}
+.mbtns{display:flex;gap:8px;margin-top:10px}
+.mbtns button{flex:1;border:0;border-radius:10px;padding:12px 10px;font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:var(--brand);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.mbtns button.rec{background:#d6312b;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.vhint{margin-top:8px;font-size:13px;background:rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;min-height:20px}
+#camBox{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;background:#000;z-index:250;display:flex;flex-direction:column;overflow:hidden}
+#camBox .cvw{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+#camBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camBox .frame{position:absolute;left:8%;right:8%;top:32%;height:30%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
+#camBox .frame:after{content:'';position:absolute;left:4%;right:4%;top:50%;height:2px;background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+#camBox .ctop{position:absolute;top:0;left:0;right:0;padding:12px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;background:linear-gradient(#000a,#0000);z-index:2}
+#camBox .cbot{background:#111;color:#fff;padding:10px 12px 16px}
+#camBox .cres{background:#fff;color:var(--ink);border-radius:10px;padding:10px 12px;min-height:56px;font-size:14px}
+#camBox .cres.ok{border-left:6px solid var(--ok)}#camBox .cres.warn{border-left:6px solid var(--warn)}#camBox .cres.bad{border-left:6px solid var(--bad)}
+#camBox .crow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+#camBox .crow button{border:0;border-radius:8px;padding:10px 12px;font-weight:700;cursor:pointer}
+#camBox label{font-size:13px;display:flex;gap:6px;align-items:center}
+@media (max-width:760px){
+  header.top{flex-wrap:wrap;position:static;gap:8px;padding:8px 10px}
+  header.top .sp,.clock{display:none}
+  .org .l1{font-size:10px}.org .l2{font-size:13px}.org .l3{display:none}
+  .logo{width:38px;height:38px}
+  .proj{order:5;width:100%}.proj select{max-width:none;flex:1}
+  .syncw{order:4}.userbox{margin-left:auto}
+  nav.tabs{top:0;padding:0 4px}nav.tabs button{padding:10px 9px;font-size:13px}
+  main{padding:10px 8px 70px}
+  .scanbox{padding:12px}.scanbox h2{font-size:17px}.scanbox p{font-size:12.5px}
+  .scanbox input[type=text]{font-size:20px;padding:12px}
+  .result .kv{grid-template-columns:96px 1fr;font-size:13px}
+  #sttPop .bx{min-width:0;width:92vw;padding:18px 12px}#sttPop .no{font-size:110px}#sttPop .nm{font-size:20px}
+  .sg table th:nth-child(4),.sg table td:nth-child(4),.sg table th:nth-child(5),.sg table td:nth-child(5),.sg table th:nth-child(6),.sg table td:nth-child(6){display:none}
+  footer.ft{display:none!important}
+  #toast{bottom:14px;right:8px;left:8px}
+  .kpis{grid-template-columns:repeat(2,1fr)}.kpi .v{font-size:22px}
+}
 .scanbox{border-radius:14px;padding:18px;color:#fff}
 .scanbox.phat{background:linear-gradient(135deg,#0b5d8f,#0e7cbd)}
 .scanbox.thu{background:linear-gradient(135deg,#0b7a5c,#0f9d76)}
@@ -306,8 +341,12 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
           <h2>📤 PHÁT HỒ SƠ</h2>
           <p>Quét mã vạch, hoặc gõ <b>tên / mã NV / barcode / STT</b> – danh sách gợi ý hiện ngay, dùng <b>↑ ↓</b> chọn rồi <b>Enter</b> (hoặc bấm chuột) để phát. Hệ thống ghi giờ phát và hiện STT.</p>
           <div class="sgw"><input type="text" id="inPhat" autocomplete="off" spellcheck="false" placeholder="Quét mã hoặc gõ tên / mã NV / barcode để tìm…" onkeydown="SUGG.key(event,'phat')" oninput="SUGG.input('phat')" onblur="setTimeout(()=>SUGG.close('phat'),150)"><div class="sg hidden" id="sgPhat"></div></div>
+          <div class="mbtns"><button onclick="CAM.open('phat')">📷 Quét bằng camera</button><button id="micPhat" onclick="VOICE.toggle('phat')">🎤 Nói tên / STT / mã</button></div>
+          <div class="vhint hidden" id="vhPhat"></div>
           <div class="opts">
             <label><input type="checkbox" id="optPop" checked> Hiện STT cỡ lớn 2 giây</label>
+            <label><input type="checkbox" id="optSpeak"> Đọc kết quả thành tiếng</label>
+            <label title="Nói tên mà chỉ khớp đúng 1 người thì phát luôn"><input type="checkbox" id="voiceAuto" checked> Giọng nói: 1 kết quả thì làm luôn</label>
             <label><input type="checkbox" id="optSound" checked> Âm báo</label>
             <button class="btn sm" style="color:var(--ink)" onclick="SCAN.undo('phat')">↶ Hoàn tác lần quét cuối</button>
           </div>
@@ -331,6 +370,8 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
           </div>
           <p id="thuDesc">Quét BARCODE trên hồ sơ khám xong. Hệ thống ghi giờ thu và tính thời gian hoàn thành khám.</p>
           <div class="sgw"><input type="text" id="inThu" autocomplete="off" spellcheck="false" placeholder="Quét mã hoặc gõ tên / mã NV / barcode để tìm…" onkeydown="SUGG.key(event,'thu')" oninput="SUGG.input('thu')" onblur="setTimeout(()=>SUGG.close('thu'),150)"><div class="sg hidden" id="sgThu"></div></div>
+          <div class="mbtns"><button onclick="CAM.open(SCAN.thuMode)">📷 Quét bằng camera</button><button id="micThu" onclick="VOICE.toggle('thu')">🎤 Nói tên / STT / mã</button></div>
+          <div class="vhint hidden" id="vhThu"></div>
           <div class="opts">
             <button class="btn sm" style="color:var(--ink)" onclick="SCAN.undo(SCAN.thuMode)">↶ Hoàn tác lần quét cuối</button>
           </div>
@@ -547,6 +588,22 @@ footer.ft{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px 
 
 <footer class="ft"><span>© 2026 Phần mềm Quản lý hồ sơ phát ra &amp; thu về — Tác giả: <b>Vũ Thiên Ngoạn</b> (0968 834 366). Bản quyền thuộc tác giả.</span><span id="ftLic"></span></footer>
 <div class="toast" id="toast"></div>
+<div id="camBox" class="hidden">
+  <div class="ctop"><span id="camTitle">📷 QUÉT MÃ VẠCH</span><span id="camEngine" style="font-size:11px;opacity:.8"></span></div>
+  <div class="cvw"><video id="camVideo" playsinline muted autoplay></video><div class="frame"></div></div>
+  <div class="cbot">
+    <div class="cres" id="camRes">Đưa mã vạch (barcode / mã KCB) vào khung đỏ…</div>
+    <div class="crow">
+      <label><input type="checkbox" id="camAuto" checked> Tự động Enter (phát/thu ngay)</label>
+      <label><input type="checkbox" id="camKeep" checked> Quét liên tục</label>
+    </div>
+    <div class="crow">
+      <button id="camTorch" class="hidden" style="background:#ffd60a" onclick="CAM.torch()">🔦 Đèn</button>
+      <button style="background:#2c2c2e;color:#fff" onclick="CAM.flip()">🔄 Đổi camera</button>
+      <button style="background:#d6312b;color:#fff;flex:1" onclick="CAM.close()">✖ Đóng camera</button>
+    </div>
+  </div>
+</div>
 <div id="sttPop" class="hidden"><div class="bx"><div class="lb" id="spLb">SỐ THỨ TỰ</div><div class="no" id="spNo">000</div><div class="nm" id="spNm"></div><div class="sb" id="spSb"></div></div></div>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)UI.closeModal()"><div class="bx" id="modalBx"></div></div>
 <div id="printArea"></div>
@@ -611,7 +668,7 @@ const QCrypto=(function(){
    ===================================================================== */
 const ORG1='CÔNG TY CỔ PHẦN DỊCH VỤ Y TẾ HÀ NỘI', ORG2='PHÒNG KHÁM ĐA KHOA HẢI PHÒNG';
 const ORG_ADDR='33 Kỳ Đồng, Phường Hồng Bàng, Thành phố Hải Phòng – ĐT: 0225 3530 838';
-const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.5 (12/2026)';
+const APPNAME='QUẢN LÝ HỒ SƠ PHÁT RA VÀ THU VỀ', VERSION='2.6 (12/2026)';
 const AUTHOR='Vũ Thiên Ngoạn', AUTHOR_TEL='0968 834 366';
 const LS='QLHS1_';
 const DEFAULT_SERVER=''; // tác giả có thể điền sẵn URL máy chủ khi đóng gói cho khách
@@ -1236,12 +1293,13 @@ const UI={
     }catch(e){}
   },
   show(t){
+    if(window.CAM&&CAM.on)CAM.close();
     UI.tab=t;
     document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
     document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+t));
     UI.renderTab(); UI.refocus();
   },
-  refocus(){if(UI.tab==='phat')$('inPhat').focus();else if(UI.tab==='thu')$('inThu').focus();},
+  refocus(){if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)return;if(UI.tab==='phat')$('inPhat').focus();else if(UI.tab==='thu')$('inThu').focus();},
   renderTab(){
     const t=UI.tab;
     $('dlDV').innerHTML=[...new Set(DV_ORDER.concat(dvList().map(z=>z[0])))].map(v=>`<option value="${esc(v)}">`).join('');
@@ -1252,7 +1310,7 @@ const UI={
 };
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>UI.show(b.dataset.tab));
 setInterval(()=>{const d=new Date();$('clkT').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());$('clkD').textContent=['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+', '+fmtD(d);},1000);
-document.addEventListener('click',e=>{if((UI.tab==='phat'||UI.tab==='thu')&&!e.target.closest('input,select,textarea,button,a,.modal,label'))setTimeout(UI.refocus,10);});
+document.addEventListener('click',e=>{if(!(window.CAM&&CAM.on)&&(UI.tab==='phat'||UI.tab==='thu')&&!e.target.closest('input,select,textarea,button,a,.modal,label'))setTimeout(UI.refocus,10);});
 
 /* =====================================================================
    TỔNG QUAN
@@ -1335,7 +1393,7 @@ const SCAN={
       P.orphans=P.orphans||[]; P.orphans.unshift({raw,t:now,mode,u:who}); P.orphans=P.orphans.slice(0,500);
       SCAN.log(mode,null,raw,'bad','Không có trong danh sách'); saveP();
       resEl.className='result bad'; resEl.innerHTML=`<div class="big" style="color:var(--bad)">✖ KHÔNG TÌM THẤY</div><div>Mã <b>${esc(raw)}</b> không có trong danh sách đoàn khám “${esc(P.name)}”.</div><div class="muted" style="margin-top:6px">Kiểm tra lại mã, hoặc thêm người ở thẻ 🪪 Thêm người.</div>`;
-      UI.beep(false); SCAN.renderSide(); return;
+      UI.beep(false); CAM.report('bad','✖ KHÔNG TÌM THẤY: '+raw,null); SCAN.renderSide(); return;
     }
     const x=r.x; let cls='ok',head='',note='',popKind='';
     if(mode==='phat'){
@@ -1370,7 +1428,10 @@ const SCAN={
       <b>Năm sinh / GT</b><span>${esc(x.namSinh)} · ${esc(x.gioiTinh)}</span><b>Bộ phận</b><span>${esc(x.boPhan)}</span><b>Mã NV</b><span>${esc(x.maNV)}</span><b>Barcode</b><span>${esc(x.barcode)}</span>
       <b>Giờ phát</b><span>${fmtPhat(x)||'—'}</span><b>Giờ thu</b><span>${x.thu?fmtTs(x.thu):'—'}</span>${x.dv&&x.dv.length?`<b>Dịch vụ BNN</b><span>${dvChips(x)}</span>`:''}<b>Trạng thái</b><span>${stPill(x)}</span><b>X-quang</b><span>${x.thai?'<b style="color:#9b2c74">🤰 CÓ THAI – KHÔNG CHỤP X-QUANG</b>':'Chụp bình thường'}${can('thai')&&sexOf(x.gioiTinh)!=='NAM'&&mode!=='thai'?` <button class="btn sm" style="margin-left:6px" onclick="SCAN.go('thai','','${x.id}')">${x.thai?'↺ Bỏ đánh dấu có thai':'🤰 Đánh dấu có thai'}</button>`:''}</span></div>`;
     UI.beep(cls==='ok',cls==='warn');
-    if(mode==='phat'&&$('optPop').checked)SCAN.pop(x,popKind);
+    if(navigator.vibrate)try{navigator.vibrate(cls==='ok'?80:[60,60,60]);}catch(e){}
+    CAM.report(cls,head,x);
+    if($('optSpeak')&&$('optSpeak').checked)VOICE.say((mode==='phat'?'Số thứ tự '+(x.stt??'')+'. ':'')+x.hoTen+(cls==='ok'?'':'. '+head.replace(/[^\p{L}\p{N}\s–-]/gu,'')));
+    if(mode==='phat'&&$('optPop').checked&&!CAM.on)SCAN.pop(x,popKind);
     SCAN.renderSide();
   },
   popT:null,
@@ -1491,6 +1552,133 @@ const SUGG={
       if(SUGG.open(m)){SUGG.pick(m,S.sel);return;}
     }
     inp.value='';S.keys=[];SUGG.close(m);SCAN.go(SUGG.mode(m),raw);
+  }
+};
+
+/* =====================================================================
+   CAMERA ĐIỆN THOẠI – QUÉT MÃ VẠCH (BarcodeDetector / ZXing)
+   ===================================================================== */
+const CAM={
+  on:false, mode:'phat', stream:null, det:null, zx:null, timer:null, last:'', lastT:0, facing:'environment', torchOn:false,
+  async open(mode){
+    if(!P)return UI.toast('Chưa chọn đoàn khám');
+    if(!need(mode))return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return UI.toast('Trình duyệt không hỗ trợ camera. Hãy mở bằng Chrome/Safari qua link https.');
+    CAM.mode=mode; CAM.on=true; CAM.last='';
+    $('camTitle').textContent='📷 '+(mode==='phat'?'PHÁT HỒ SƠ':mode==='thu'?'THU HỒ SƠ':mode==='thai'?'ĐÁNH DẤU CÓ THAI':'ĐÁNH DẤU KHÔNG KHÁM')+' – quét mã vạch';
+    $('camRes').className='cres';$('camRes').textContent='Đưa mã vạch (barcode / mã KCB) vào khung đỏ…';
+    $('camBox').classList.remove('hidden');
+    try{await CAM.start();}catch(e){CAM.close();UI.modal(`<h3>Không mở được camera</h3><p>${esc(e.message||e)}</p><p class="muted">Cho phép quyền <b>Máy ảnh</b> cho trang web (biểu tượng ổ khóa cạnh địa chỉ), và mở trang bằng link <b>https</b> (GitHub/Netlify), không mở file trực tiếp.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="UI.closeModal()">Đóng</button></div>`);}
+  },
+  async start(){
+    CAM.stopStream();
+    const v=$('camVideo');
+    if('BarcodeDetector' in window){
+      let fm=['code_128','code_39','code_93','ean_13','ean_8','itf','codabar','upc_a','qr_code','data_matrix'];
+      try{const sup=await BarcodeDetector.getSupportedFormats();fm=fm.filter(f=>sup.includes(f));}catch(e){}
+      if(fm.length){
+        CAM.det=new BarcodeDetector({formats:fm});
+        CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:CAM.facing},width:{ideal:1280},height:{ideal:720}},audio:false});
+        v.srcObject=CAM.stream; await v.play().catch(()=>{});
+        $('camEngine').textContent='BarcodeDetector'; CAM.torchUI(); CAM.loop(); return;
+      }
+    }
+    // dự phòng: thư viện ZXing (iPhone / trình duyệt chưa hỗ trợ BarcodeDetector)
+    $('camEngine').textContent='đang tải ZXing…';
+    if(!window.ZXing)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.20.0/umd/index.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('Không tải được thư viện quét mã (cần Internet lần đầu).'));document.head.appendChild(sc);});
+    const hints=new Map(); hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+    CAM.zx=new ZXing.BrowserMultiFormatReader(hints,250);
+    $('camEngine').textContent='ZXing';
+    await CAM.zx.decodeFromConstraints({video:{facingMode:{ideal:CAM.facing},width:{ideal:1280},height:{ideal:720}}},v,(r)=>{if(r)CAM.hit(r.getText());});
+    CAM.stream=v.srcObject; CAM.torchUI();
+  },
+  loop(){
+    clearTimeout(CAM.timer); if(!CAM.on||!CAM.det)return;
+    const v=$('camVideo');
+    const next=()=>{CAM.timer=setTimeout(()=>CAM.loop(),140);};
+    if(v.readyState<2)return next();
+    CAM.det.detect(v).then(cs=>{if(cs&&cs.length)CAM.hit(cs[0].rawValue);}).catch(()=>{}).finally(next);
+  },
+  hit(code){
+    code=String(code||'').trim(); if(!code)return;
+    const now=Date.now(); if(code===CAM.last&&now-CAM.lastT<3000)return; // tránh quét lặp 1 mã
+    CAM.last=code;CAM.lastT=now;
+    if($('camAuto').checked){SCAN.go(CAM.mode,code);}
+    else{const inp=CAM.mode==='phat'?$('inPhat'):$('inThu');inp.value=code;UI.beep(true);if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}CAM.close();inp.focus();SUGG.render(CAM.mode==='phat'?'phat':'thu');return;}
+    if(!$('camKeep').checked)setTimeout(()=>CAM.close(),900);
+  },
+  report(cls,head,x){
+    if(!CAM.on)return; const r=$('camRes'); r.className='cres '+cls;
+    r.innerHTML=`<div style="font-weight:800;color:${cls==='ok'?'var(--ok)':cls==='warn'?'var(--warn)':'var(--bad)'}">${head}</div>`+(x?`<div style="margin-top:3px"><b style="font-size:20px">${esc(x.stt??'')}</b> · <b>${esc(x.hoTen)}</b> · ${esc(x.namSinh)} · ${esc(x.gioiTinh)}</div><div class="muted" style="font-size:12.5px">${esc(x.boPhan||'')} · ${esc(x.barcode||'')}</div>${dvChips(x)}${x.thai?'<span class="pill p-thai">🤰 Không chụp XQ</span>':''}`:'');
+  },
+  torchUI(){try{const t=CAM.stream&&CAM.stream.getVideoTracks()[0];const c=t&&t.getCapabilities&&t.getCapabilities();$('camTorch').classList.toggle('hidden',!(c&&c.torch));}catch(e){$('camTorch').classList.add('hidden');}},
+  torch(){try{const t=CAM.stream.getVideoTracks()[0];CAM.torchOn=!CAM.torchOn;t.applyConstraints({advanced:[{torch:CAM.torchOn}]});}catch(e){}},
+  async flip(){CAM.facing=CAM.facing==='environment'?'user':'environment';try{await CAM.start();}catch(e){UI.toast(e.message);}},
+  stopStream(){
+    clearTimeout(CAM.timer);
+    try{if(CAM.zx){CAM.zx.reset();CAM.zx=null;}}catch(e){}
+    try{if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+    CAM.stream=null; CAM.det=null; const v=$('camVideo'); if(v)v.srcObject=null;
+  },
+  close(){CAM.on=false;CAM.stopStream();$('camBox').classList.add('hidden');UI.refocus();}
+};
+
+/* =====================================================================
+   GIỌNG NÓI – nói tên / STT / mã để phát – thu (Web Speech API, tiếng Việt)
+   ===================================================================== */
+const VOICE={
+  rec:null, m:null,
+  ok(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);},
+  num(t){ // "hai mươi lăm" → 25 (đơn giản, đến hàng nghìn)
+    const W={'khong':0,'linh':-1,'le':-1,'mot':1,'mot1':1,'hai':2,'ba':3,'bon':4,'tu':4,'nam':5,'lam':5,'sau':6,'bay':7,'tam':8,'chin':9};
+    const ws=fold(t).toLowerCase().replace(/mốt/g,'mot').split(/\s+/).filter(Boolean); if(!ws.length)return null;
+    let total=0,cur=0,last=0,any=false;
+    for(const w of ws){
+      if(/^\d+$/.test(w)){cur=cur*Math.pow(10,w.length)+(+w);last=0;any=true;continue;}
+      if(w==='muoi'){if(last)cur+=last*9;else cur+=10;last=0;any=true;continue;}
+      if(w==='tram'){cur=(cur||1)*100;last=0;any=true;continue;}
+      if(w==='nghin'||w==='ngan'){total+=(cur||1)*1000;cur=0;last=0;any=true;continue;}
+      if(w in W){if(W[w]>=0){cur+=W[w];last=W[w];}any=true;continue;}
+      return null;
+    }
+    return any?String(total+cur):null;
+  },
+  clean(t){
+    let s=String(t||'').trim();
+    s=s.replace(/^(xin\s+)?(phát|thu|phát hồ sơ|thu hồ sơ)\s+/i,'').replace(/^(số thứ tự|stt|số|mã nhân viên|mã nv|mã kcb|mã vạch|mã|barcode)\s*/i,'').trim();
+    if(/^[\d\s.,-]+$/.test(s))return s.replace(/[\s.,-]/g,'');           // "2600 239 490" → "2600239490"
+    const n=VOICE.num(s); if(n!=null)return n;
+    return s;
+  },
+  say(text){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='vi-VN';u.rate=1.05;const v=speechSynthesis.getVoices().find(v=>/vi/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}},
+  hint(m,h){const el=$(m==='phat'?'vhPhat':'vhThu');el.classList.toggle('hidden',!h);el.innerHTML=h||'';},
+  toggle(m){
+    if(VOICE.rec){VOICE.rec.stop();return;}
+    if(!VOICE.ok())return UI.modal(`<h3>Trình duyệt chưa hỗ trợ nhận giọng nói</h3><p>Dùng <b>Chrome</b> (Android/máy tính) hoặc <b>Safari</b> (iPhone, iOS 14.5+), mở bằng link <b>https</b>. Hoặc dùng nút 🎤 trên bàn phím điện thoại để đọc vào ô tìm kiếm.</p><div class="row" style="justify-content:flex-end"><button class="btn pri" onclick="UI.closeModal()">Đóng</button></div>`);
+    if(!P)return UI.toast('Chưa chọn đoàn khám');
+    const mode=m==='phat'?'phat':SCAN.thuMode; if(!need(mode))return;
+    const R=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+    R.lang='vi-VN'; R.interimResults=true; R.maxAlternatives=3; R.continuous=false;
+    const btn=$(m==='phat'?'micPhat':'micThu'), inp=$(m==='phat'?'inPhat':'inThu');
+    VOICE.rec=R; VOICE.m=m; btn.classList.add('rec'); btn.textContent='⏺ Đang nghe… (bấm để dừng)';
+    VOICE.hint(m,'🎤 Hãy nói: <b>tên</b> (VD “Nguyễn Thị Hiến”), <b>số thứ tự</b> (VD “số thứ tự 25”) hoặc <b>mã</b>');
+    let final='';
+    R.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)final+=r[0].transcript;else it+=r[0].transcript;}VOICE.hint(m,'🎤 “'+esc(final||it)+'”');};
+    R.onerror=e=>{VOICE.hint(m,e.error==='not-allowed'?'⛔ Chưa cho phép micro – bấm biểu tượng ổ khóa cạnh địa chỉ web để cho phép.':e.error==='no-speech'?'Không nghe thấy gì, bấm 🎤 để nói lại.':'Lỗi nhận giọng nói: '+esc(e.error));};
+    R.onend=()=>{
+      VOICE.rec=null; btn.classList.remove('rec'); btn.textContent='🎤 Nói tên / STT / mã';
+      const q=VOICE.clean(final); if(!q)return;
+      VOICE.hint(m,'🎤 Đã nghe: “<b>'+esc(final)+'</b>” → tìm “'+esc(q)+'”');
+      // khớp chính xác STT / mã → phát/thu ngay; còn lại hiện gợi ý để chọn
+      const ex=P.people.filter(x=>String(x.stt)===q||normCode(x.barcode)===normCode(q)||normCode(x.maNV)===normCode(q));
+      if(ex.length===1){inp.value='';SCAN.go(mode,'',ex[0].id);return;}
+      const all=SUGG.search(q);
+      if(all.length===1&&$('voiceAuto').checked){inp.value='';SCAN.go(mode,'',all[0].id);return;}
+      inp.value=q; inp.focus(); SUGG.render(m);
+      if(!all.length){UI.beep(false);VOICE.say('Không tìm thấy '+q);}
+      else if(all.length>1)VOICE.hint(m,'🎤 “'+esc(final)+'” – có <b>'+all.length+'</b> người khớp, chạm vào đúng người trong danh sách');
+    };
+    try{R.start();}catch(e){VOICE.rec=null;btn.classList.remove('rec');}
   }
 };
 
@@ -2036,6 +2224,10 @@ const APP={
     $('optAutoBk').checked=load('optAutoBk',false); $('optAutoBk').onchange=e=>store('optAutoBk',e.target.checked);
     $('optSound').checked=load('optSound',true); $('optSound').onchange=e=>store('optSound',e.target.checked);
     $('optPop').checked=load('optPop',true); $('optPop').onchange=e=>store('optPop',e.target.checked);
+    $('optSpeak').checked=load('optSpeak',false); $('optSpeak').onchange=e=>store('optSpeak',e.target.checked);
+    $('voiceAuto').checked=load('voiceAuto',true); $('voiceAuto').onchange=e=>store('voiceAuto',e.target.checked);
+    $('camAuto').checked=load('camAuto',true); $('camAuto').onchange=e=>store('camAuto',e.target.checked);
+    $('camKeep').checked=load('camKeep',true); $('camKeep').onchange=e=>store('camKeep',e.target.checked);
     if(!APP.started){APP.started=true;
       try{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=()=>$('libMsg').textContent='✓ Đã nạp thư viện SheetJS – đọc được cả .xls và .xlsb.';s.onerror=()=>$('libMsg').textContent='Chế độ ngoại tuyến: đọc được .xlsx / .xlsm / .csv. File .xls/.xlsb hãy lưu lại thành .xlsx trong Excel.';document.head.appendChild(s);}catch(e){}
       window.addEventListener('beforeunload',e=>{const n=SYNC.on()?SYNC.pending():0;if(n||(load('optAutoBk',false)&&P&&(Date.now()-load('lastBk',0))>3600000)){e.preventDefault();e.returnValue='';}});
